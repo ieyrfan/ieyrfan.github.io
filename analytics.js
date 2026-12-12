@@ -159,9 +159,9 @@
     if (document.querySelector("script[data-portfolio-soc-tracker]")) return;
     const script = document.createElement("script");
     script.async = true;
-    script.src = "https://funcloudsoc.my/tracker.js?client=cust-7f7096";
+    script.src = "https://funcloudsoc.my/tracker.js?client=cust-3ee4d2";
     script.dataset.soc = "https://funcloudsoc.my";
-    script.dataset.token = "vQ2kPuEO5a0do27NnrSFDNrxw-Qw4QXh";
+    script.dataset.token = "A8lBkZxLlgFxWo9ICcC_dm-SoXyIatBw";
     script.dataset.portfolioSocTracker = "true";
     document.head.appendChild(script);
   }
