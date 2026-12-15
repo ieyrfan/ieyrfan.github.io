@@ -31,7 +31,7 @@ $metadata = @{
   'projects' = @{ Title = 'Engineering Projects | Muhammad Irfan Bin Rizal'; Description = 'Cloud, security and application projects designed and built by Muhammad Irfan bin Rizal.' }
   'projects/pantalk' = @{ Title = 'PanTalk | Muhammad Irfan Bin Rizal'; Description = 'Privacy-first messaging platform engineering project by Muhammad Irfan bin Rizal.' }
   'projects/threat-nexus' = @{ Title = 'FunCloud | Muhammad Irfan Bin Rizal'; Description = 'Cloud-native autonomous security response engineering project by Muhammad Irfan bin Rizal.' }
-  'projects/omniverse' = @{ Title = 'Omniverse | Muhammad Irfan Bin Rizal'; Description = 'Multi-cloud disaster recovery and SRE engineering project by Muhammad Irfan bin Rizal.' }
+  'projects/omniverse' = @{ Title = 'Omniverse | Muhammad Irfan Bin Rizal'; Description = 'Cross-region disaster recovery on AWS with Terraform by Muhammad Irfan bin Rizal.' }
   'projects/cspm' = @{ Title = 'Cloud Security Posture Audit | Muhammad Irfan Bin Rizal'; Description = 'Production-grade CSPM framework engineering project by Muhammad Irfan bin Rizal.' }
   'projects/data-governance' = @{ Title = 'IFHX DataSentinel | Muhammad Irfan Bin Rizal'; Description = 'Serverless AWS document-protection and zero-trust data governance project selected for AWS Cloud & AI Day Malaysia 2026.' }
   'projects/aegis' = @{ Title = 'Aegis | Muhammad Irfan Bin Rizal'; Description = 'Cloud-native SOC dashboard engineering project by Muhammad Irfan bin Rizal.' }

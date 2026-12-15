@@ -53,20 +53,20 @@
     omniverse: {
       order: "03 / RELIABILITY",
       name: "Omniverse",
-      subtitle: "Multi-Cloud Disaster Recovery / SRE Showcase",
-      tags: ["Terraform", "AWS EKS", "GCP GKE", "Python", "Boto3", "React"],
+      subtitle: "Cross-Region Disaster Recovery on AWS",
+      tags: ["Terraform", "AWS", "Route 53", "RDS", "Python", "Boto3"],
       source: "https://github.com/ieyrfan/omniverse-cloud-dr",
-      architecture: ["AWS EKS", "HEALTH ISSUE", "SNS ALERT", "PYTHON DR AGENT", "TRAFFIC REROUTE", "GCP GKE", "AUDIT TRAIL"],
+      architecture: ["PRIMARY SITE", "ROUTE 53 HEALTH CHECK", "CLOUDWATCH ALARM", "SNS + LAMBDA RUNBOOK", "PROMOTE RDS REPLICA", "SCALE DR WEB TIER", "DNS FAILOVER"],
       sections: [
-        ["OVERVIEW", "A multi-cloud disaster recovery showcase focused on service health, failover and operational visibility."],
-        ["PROBLEM", "A workload tied to one environment needs a planned response when its primary platform becomes unhealthy."],
-        ["OBJECTIVE", "Demonstrate a traceable recovery flow between AWS and GCP using infrastructure as code and automation."],
-        ["KEY FEATURES", "Health monitoring, SNS alerts, a Python DR agent, traffic rerouting, chaos engineering and an immutable audit trail."],
-        ["SECURITY", "Recovery actions remain bounded to defined infrastructure and the Web3 component stays secondary to reliability."],
-        ["IMPLEMENTATION", "Terraform represents the environments, EKS and GKE host the workloads, and Python with Boto3 coordinates recovery logic."],
-        ["CHALLENGES", "Multi-cloud recovery must handle different platforms while maintaining a clear source of operational truth."],
-        ["RESULT", "The project presents a complete SRE story from health degradation to cross-cloud traffic recovery."],
-        ["WHAT I LEARNED", "Resilience comes from rehearsed failure paths, automation and independent health signals."]
+        ["OVERVIEW", "Pilot-light disaster recovery for a web application across two AWS regions, built with Terraform and exercised through scripted DR drills."],
+        ["PROBLEM", "A single-region application has no planned answer when that region fails, and an untested recovery plan usually fails when it is needed."],
+        ["OBJECTIVE", "Keep a low-cost standby site in a second region that can take over within minutes, with clear recovery point and recovery time targets."],
+        ["KEY FEATURES", "ALB and Auto Scaling per region, cross-region RDS read replica, daily AWS Backup copied to the DR region, Route 53 health check and failover records, and a CloudWatch alarm that posts the runbook through SNS and Lambda."],
+        ["SECURITY", "Database in private subnets with encryption and an RDS-managed password in Secrets Manager, web servers reachable only through the load balancer, IMDSv2 enforced, and Checkov in CI."],
+        ["IMPLEMENTATION", "A reusable Terraform module defines each site. Python scripts with Boto3 promote the replica, scale the DR web tier and inject failures for drills, all as dry runs unless confirmed."],
+        ["CHALLENGES", "Route 53 keeps returning the primary while both sites are unhealthy, so the DR web tier has to be healthy before traffic moves. Replica promotion is one-way, which makes failback a planned operation."],
+        ["RESULT", "terraform test plans the full stack against mocked providers in CI, and unit tests cover the alert handler and the failover and chaos scripts."],
+        ["WHAT I LEARNED", "Recovery depends on the boring parts: independent health checks, a written runbook and rehearsing the failure before it happens."]
       ]
     },
     cspm: {
@@ -208,13 +208,13 @@
       ["AWS", "Cloud platform used to build infrastructure, security and serverless systems.", "EC2 · Lambda · S3 · EKS · EventBridge", "FunCloud · SmartChef · CSPM · IFHX DataSentinel"],
       ["AWS Lambda", "Serverless compute used to run code without managing servers.", "API Gateway · DynamoDB · EventBridge", "FunCloud · SmartChef"],
       ["AWS Security Hub", "Aggregates cloud security findings into a prioritised view for investigation.", "GuardDuty · CloudTrail · EventBridge", "FunCloud · cloud security practice"],
-      ["Amazon EKS", "Managed Kubernetes used for container orchestration on AWS.", "Terraform · Docker · SNS", "Omniverse"],
-      ["GCP GKE", "Managed Kubernetes target used in a multi-cloud recovery path.", "Terraform · Kubernetes · traffic routing", "Omniverse"],
-      ["Google Cloud", "Foundational GCP services used to understand compute, storage and identity.", "Compute Engine · Cloud Storage · IAM", "Omniverse · Google Cloud training"],
+      ["Amazon EKS", "Managed Kubernetes used for container orchestration on AWS.", "Terraform · Docker · ECR", "FunTechPay"],
+      ["Route 53 & RDS", "DNS failover and managed PostgreSQL with cross-region read replicas.", "Health checks · failover records · AWS Backup", "Omniverse"],
+      ["Google Cloud", "Foundational GCP services used to understand compute, storage and identity.", "Compute Engine · Cloud Storage · IAM", "Google Cloud training"],
       ["Microsoft Azure", "Foundational Azure concepts and services from Microsoft cloud training.", "Cloud services · storage · virtual networking", "Azure Cloud Services certificate"],
       ["OpenStack", "Private cloud platform used to understand compute and tenant networking.", "Linux · Neutron · virtualization", "OpenStack Networking Lab"],
-      ["Terraform", "Infrastructure as Code used to review and repeat cloud deployments.", "AWS · GCP · EKS · VPC", "Omniverse · CSPM · IFHX DataSentinel · FunTechPay"],
-      ["Docker", "Packages applications and dependencies into repeatable runtime boundaries.", "Linux · Kubernetes · application services", "Omniverse · Cloud Lab"]
+      ["Terraform", "Infrastructure as Code used to review and repeat cloud deployments.", "AWS · EKS · VPC · Route 53", "Omniverse · CSPM · IFHX DataSentinel · FunTechPay"],
+      ["Docker", "Packages applications and dependencies into repeatable runtime boundaries.", "Linux · Kubernetes · application services", "FunTechPay · Cloud Lab"]
     ],
     security: [
       ["XDR", "Connects security telemetry, detection rules, response and alerting.", "Cowrie · Lambda · EventBridge", "FunCloud"],
