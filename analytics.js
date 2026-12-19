@@ -271,6 +271,11 @@
   });
   window.addEventListener("pagehide", () => recordEngagement("page_exit"));
 
+  // FunCloudSOC security monitoring runs for every visitor, like a WAF. It is
+  // not marketing analytics, so it does not wait for the analytics consent;
+  // Google Analytics below still does.
+  loadSocTracker();
+
   if (enabled) {
     if (consent === "granted") loadAnalytics();
     else if (!consent) window.setTimeout(createConsentBanner, 900);
