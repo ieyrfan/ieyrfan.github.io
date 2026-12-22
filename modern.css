@@ -1,0 +1,110 @@
+/* Modern layer (v1): flat surfaces, hairline borders, one accent, no soft-shadow
+   or glow effects. Loaded last, so it replaces the older neumorphic look. */
+html body.portfolio-v10,
+html[data-page] body.portfolio-v10{
+  --paper:#f6f7f9; --ink:#0f172a; --muted:#566275; --faint:#566275;
+  --blue:#1457d9; --line:#e2e6ec; --line2:#d5dbe4; --neu-raised:none;
+  background:#f6f7f9; color:#0f172a;
+}
+html body.portfolio-v10 .infrastructure,
+html[data-page] body.portfolio-v10 .infrastructure{background:#f6f7f9}
+
+/* Surfaces */
+html body.portfolio-v10 :is(.hub-card,.project-card,.project-small,.credential-group,.resume-card,.identity-card,.role-main,.achievement,.leadership,.stack-console,.security-clarity,.journey-v3,.lab-grid article,.case-grid article,.lab-detail-grid article,.beyond-grid article,.community-strip,.hub-person,.stack-tech,.principle-list li),
+html[data-page] body.portfolio-v10 :is(.hub-person,.hub-v3 .service-module){
+  background:#fff!important; color:#0f172a;
+  border:1px solid #e2e6ec!important; border-radius:12px; box-shadow:none!important;
+}
+html body.portfolio-v10 .stack-console,
+html body.portfolio-v10 .security-clarity,
+html body.portfolio-v10 .journey-v3{overflow:hidden}
+html body.portfolio-v10 :is(.role-main,.achievement,.leadership,.stack-context,.security-explanation,.project-copy,.identity-copy){background:transparent!important;border:0!important}
+html body.portfolio-v10 :is(.role-main){background:#fff!important;border:1px solid #e2e6ec!important}
+html body.portfolio-v10 :is(.achievement,.leadership){background:#fff!important;border:1px solid #e2e6ec!important}
+
+/* Hover: crisp border change, tiny lift, no glow */
+html body.portfolio-v10 :is(.project-card,.project-small,.lab-grid article,.stack-tech,.hub-v3 .service-module):hover,
+html[data-page] body.portfolio-v10 .hub-v3 .service-module:hover{
+  border-color:#0f172a!important; box-shadow:none!important; transform:translateY(-2px); background:#fff!important;
+}
+html body.portfolio-v10 .service-module>:is(.hub-project-lines,.module-orbit,.module-altitude){display:none}
+html body.portfolio-v10 .service-module>p{max-width:none!important}
+
+/* Navigation: solid bar, hairline, no blur */
+html:not([data-page="landing"]) body.portfolio-v10 .navbar,html body.portfolio-v10 .navbar.scrolled{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid #e2e6ec!important;box-shadow:none!important}
+html body.portfolio-v10 .nav-links a:hover{color:#1457d9}
+html body.portfolio-v10 .scroll-meter i{background:#1457d9}
+
+/* Buttons */
+html body.portfolio-v10 .button{border-radius:10px;box-shadow:none!important;font-weight:700;border:1px solid transparent;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+html body.portfolio-v10 .button-dark,
+html body.portfolio-v10 .contact-actions .button-dark{background:#0f172a!important;color:#fff!important;border-color:#0f172a}
+html body.portfolio-v10 .button-dark:hover{background:#1457d9!important;border-color:#1457d9}
+html body.portfolio-v10 .button-light{background:#fff!important;color:#0f172a!important;border:1px solid #cbd3de!important}
+html body.portfolio-v10 .button-light:hover{border-color:#0f172a!important;background:#fff!important}
+html body.portfolio-v10 .hero .button-dark{background:#fff!important;color:#0f172a!important;border-color:#fff}
+html body.portfolio-v10 .hero .button-dark:hover{background:#e8f0ff!important;border-color:#e8f0ff}
+
+/* Tags and chips: outline, no fill gradients */
+html body.portfolio-v10 :is(.tags li,.focus-list b,.hub-person li,.tech-relationship span,.lab-toolbar button,.stack-categories button,.credential-note){
+  background:#f6f7f9!important; color:#334155!important; border:1px solid #e2e6ec!important; box-shadow:none!important; border-radius:6px;
+}
+html body.portfolio-v10 :is(.lab-toolbar button,.stack-categories button):is(.active,[aria-pressed="true"],:hover){background:#0f172a!important;color:#fff!important;border-color:#0f172a!important}
+html body.portfolio-v10 .stack-tech.active,html body.portfolio-v10 .stack-tech[aria-pressed="true"]{border-color:#1457d9!important;box-shadow:inset 0 0 0 1px #1457d9!important;background:#fff!important}
+html body.portfolio-v10 .security-path button{background:#fff!important;box-shadow:none!important;border-radius:0}
+html body.portfolio-v10 .security-path button.active{background:#f6f7f9!important;box-shadow:inset 3px 0 0 #1457d9!important}
+
+/* Type: tighter display, calmer labels */
+html body.portfolio-v10 .page-heading h2,
+html body.portfolio-v10 .hub-person h2,
+html body.portfolio-v10 .contact h2{letter-spacing:-.045em;font-weight:700;color:#0f172a}
+html body.portfolio-v10 .page-heading>p,html body.portfolio-v10 .section-code{color:#1457d9}
+html body.portfolio-v10 .page-heading::after{background:#0f172a;height:2px}
+
+/* Flagship project: one dark focal surface */
+html body.portfolio-v10 .project-featured,
+html body.portfolio-v10 .project-featured .project-copy,
+html body.portfolio-v10 .project-featured .threat-map{background:#0b1220!important;color:#e6ecf5;border-color:#0b1220!important}
+html body.portfolio-v10 .project-featured{border-radius:14px;overflow:hidden}
+html body.portfolio-v10 .project-featured :is(h3,h4){color:#fff!important}
+html body.portfolio-v10 .project-featured .project-copy>p{color:#b4c0d3!important}
+html body.portfolio-v10 .project-featured .tags li{background:transparent!important;color:#cdd7e6!important;border-color:#2a3a52!important}
+html body.portfolio-v10 .project-featured .project-proof span{color:#b4c0d3}
+html body.portfolio-v10 .project-featured .project-proof b{color:#fff}
+html body.portfolio-v10 .project-featured .button-light{background:#fff!important;color:#0f172a!important;border-color:#fff!important}
+html body.portfolio-v10 .project-featured .threat-map{border-left:1px solid #1d2a40}
+html body.portfolio-v10 .project-featured .threat-map li{background:#111c2f;border-color:#243248;color:#cdd7e6;box-shadow:none}
+html body.portfolio-v10 .project-featured .threat-map li.is-active{background:#16263f;border-color:#54d8ff;color:#fff}
+html body.portfolio-v10 .project-featured .threat-map li.is-complete{border-color:#2f6b50;color:#b7ecd0}
+
+/* Floating UI: flat */
+html body.portfolio-v10 .analytics-consent{background:#fff!important;border:1px solid #d5dbe4!important;box-shadow:0 8px 28px rgba(15,23,42,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.portfolio-v10 .environment-control{background:#fff!important;border:1px solid #d5dbe4!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.portfolio-v10 .environment-control button[data-motion-mode][aria-pressed="true"]{background:#0f172a!important}
+html body.portfolio-v10 .site-footer{background:#fff;border-top:1px solid #e2e6ec;color:#566275}
+html body.portfolio-v10 .command-palette,html body.portfolio-v10 dialog.case-study,html body.portfolio-v10 dialog.lab-panel{border:1px solid #d5dbe4;box-shadow:0 24px 60px rgba(15,23,42,.18)}
+
+/* Contact: solid, calm */
+html body.portfolio-v10 .contact-details>*{border-color:#e2e6ec}
+html body.portfolio-v10 .impact-grid>div,html body.portfolio-v10 .proof-rail{border-color:#e2e6ec}
+html body.portfolio-v10 .impact-grid>div{background:#f6f7f9!important;border:1px solid #e2e6ec!important;box-shadow:none!important}
+html body.portfolio-v10 .project-featured .threat-map aside{background:#111c2f!important;border:1px solid #243248!important;color:#94a3b8!important}
+html body.portfolio-v10 .project-featured .threat-map aside b{color:#fff!important}
+html body.portfolio-v10 .lab-grid article{min-height:0!important;justify-content:flex-start!important;gap:0}
+html body.portfolio-v10 .lab-grid article>span{margin-bottom:28px}
+html body.portfolio-v10 .lab-grid article>h3{margin-bottom:8px}
+@media(max-width:620px){
+  html body.portfolio-v10 .hub-person h2,html[data-page] body.portfolio-v10 .hub-person h2{font-size:clamp(34px,10.5vw,44px)!important;overflow-wrap:normal;word-break:normal;hyphens:none}
+}
+/* Contrast: cyan labels from the old dark theme, now on light surfaces */
+html body.portfolio-v10 .identity-copy section>span,
+html body.portfolio-v10 .achievement>span,
+html body.portfolio-v10 .leadership>span{color:#1457d9!important}
+html body.portfolio-v10 .stack-categories button.active span,
+html body.portfolio-v10 .stack-categories button[aria-pressed="true"] span,
+html body.portfolio-v10 .stack-categories button:hover span{color:#9ec2ff!important}
+html body.portfolio-v10 .project-proof span{font-size:11px!important;letter-spacing:.04em}
+@media(max-width:1100px){
+  html body.portfolio-v10 .hub-person h2,html[data-page] body.portfolio-v10 .hub-person h2{font-size:clamp(34px,5.2vw,60px)!important}
+}
+html body.portfolio-v10 .hub-person li{font-size:11.5px!important;padding:5px 10px}
