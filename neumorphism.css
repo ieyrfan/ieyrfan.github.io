@@ -581,3 +581,15 @@ body.portfolio-v10 .environment-control .motion-label{font-size:10px!important}
   body.portfolio-v10 .identity-copy .button{width:100%;box-sizing:border-box}
   body.portfolio-v10 :is(.project-card>a,.project-small>a,.text-link,.hero-quicklinks a){min-height:40px;display:inline-flex;align-items:center}
 }
+
+/* FunCloud flow: a packet travels down the detection chain, so the
+   architecture reads as a live system instead of a static list. */
+body.portfolio-v10 .project-featured .threat-map ol{position:relative}
+body.portfolio-v10 .project-featured .threat-map ol::after{content:"";position:absolute;left:var(--packet-x,160px);top:0;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#54d8ff;box-shadow:0 0 0 4px rgba(84,216,255,.18),0 0 18px 4px rgba(84,216,255,.55);opacity:0;pointer-events:none;animation:fc-packet 4.8s cubic-bezier(.45,.05,.35,1) 1.2s infinite}
+@keyframes fc-packet{0%{top:2%;opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}88%{opacity:1}100%{top:98%;opacity:0;transform:scale(.7)}}
+body.portfolio-v10 .project-featured .threat-map li.is-active{animation:fc-node 2.4s ease-in-out infinite}
+@keyframes fc-node{0%,100%{box-shadow:0 0 0 1px rgba(84,216,255,.08),0 12px 24px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 1px rgba(84,216,255,.35),0 12px 30px rgba(84,216,255,.22)}}
+@media(prefers-reduced-motion:reduce){body.portfolio-v10 .project-featured .threat-map ol::after,body.portfolio-v10 .project-featured .threat-map li.is-active{animation:none}body.portfolio-v10 .project-featured .threat-map ol::after{display:none}}
+html[data-motion="quiet"] body.portfolio-v10 .project-featured .threat-map ol::after{display:none}
+html[data-motion="quiet"] body.portfolio-v10 .project-featured .threat-map li.is-active{animation:none}
+@media(max-width:760px){body.portfolio-v10 .project-featured .threat-map ol::after{display:none}}
