@@ -593,3 +593,25 @@ body.portfolio-v10 .project-featured .threat-map li.is-active{animation:fc-node 
 html[data-motion="quiet"] body.portfolio-v10 .project-featured .threat-map ol::after{display:none}
 html[data-motion="quiet"] body.portfolio-v10 .project-featured .threat-map li.is-active{animation:none}
 @media(max-width:760px){body.portfolio-v10 .project-featured .threat-map ol::after{display:none}}
+
+/* ===== Design pass (v25): hub cards, proof rail, rhythm ===== */
+/* Proof rail: three numbers on one line, the environments cell on its own row */
+html[data-page="landing"] body.portfolio-v10 .proof-rail,
+html[data-page="cloud"] body.portfolio-v10 .proof-rail{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;row-gap:16px}
+html[data-page="landing"] body.portfolio-v10 .proof-rail>div:nth-child(3),
+html[data-page="cloud"] body.portfolio-v10 .proof-rail>div:nth-child(3){padding-right:0;border-right:0}
+html[data-page="landing"] body.portfolio-v10 .proof-rail>div:nth-child(4),
+html[data-page="cloud"] body.portfolio-v10 .proof-rail>div:nth-child(4){grid-column:1/-1;padding:14px 0 0;border-right:0;border-top:1px dashed #c7d2de}
+html[data-page="landing"] body.portfolio-v10 .proof-rail>div:nth-child(4) dd,
+html[data-page="cloud"] body.portfolio-v10 .proof-rail>div:nth-child(4) dd{max-width:none}
+
+/* Hub cards: decorations sit behind text, copy keeps clear of them */
+body.portfolio-v10 .service-module{position:relative;overflow:hidden;isolation:isolate}
+body.portfolio-v10 .service-module>:is(span,h3,p,em){position:relative;z-index:2}
+body.portfolio-v10 .service-module>:is(.hub-project-lines,.module-orbit,.module-altitude){z-index:0;opacity:.5;pointer-events:none}
+body.portfolio-v10 .service-module:is(.module-projects,.module-stack,.module-journey)>p{max-width:66%}
+body.portfolio-v10 .service-module:hover>:is(.hub-project-lines,.module-orbit,.module-altitude){opacity:.8;transition:opacity .4s ease}
+body.portfolio-v10 .service-module>em{font-style:normal;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+body.portfolio-v10 .service-module:hover>em{transform:translateX(4px)}
+@media(max-width:760px){body.portfolio-v10 .service-module:is(.module-projects,.module-stack,.module-journey)>p{max-width:none}body.portfolio-v10 .service-module>:is(.hub-project-lines,.module-orbit,.module-altitude){opacity:.25}}
+body.portfolio-v10 .service-module.module-projects>p{max-width:50%}
