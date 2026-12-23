@@ -196,7 +196,7 @@
     banner.id = "analyticsConsent";
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-labelledby", "analyticsConsentTitle");
-    banner.innerHTML = `<div><span>PRIVACY / ANALYTICS</span><strong id="analyticsConsentTitle">Help improve this portfolio.</strong><p>Anonymous usage data measures visits, page journeys, device type and interactions. No login details or form content are collected.</p></div><div><button type="button" data-analytics-choice="denied">ONLY NECESSARY</button><button type="button" data-analytics-choice="granted">ALLOW ANALYTICS</button></div>`;
+    banner.innerHTML = `<div><span>PRIVACY / ANALYTICS</span><strong id="analyticsConsentTitle">Help improve this portfolio.</strong><p>Security monitoring (FunCloudSOC) runs on every visit. It records your IP address, browser, pages visited and suspicious activity, and may capture a page snapshot during an attack alert. Google Analytics runs only if you allow it.</p></div><div><button type="button" data-analytics-choice="denied">ONLY NECESSARY</button><button type="button" data-analytics-choice="granted">ALLOW ANALYTICS</button></div>`;
     document.body.appendChild(banner);
     requestAnimationFrame(() => banner.classList.add("visible"));
     banner.querySelector("[data-analytics-choice='granted']")?.focus({ preventScroll: true });
