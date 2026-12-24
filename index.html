@@ -2,7 +2,7 @@
 <html lang="en" data-theme="day" data-page="landing" data-mode="auto">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <base href="/">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Portfolio of Muhammad Irfan bin Rizal, a Cloud Computing & Application student at Universiti Teknikal Malaysia Melaka focused on AWS, cloud security, infrastructure, DevOps and automation.">
@@ -10,8 +10,8 @@
   <meta name="portfolio-analytics-id" content="G-2HFR282G99">
   <meta name="robots" content="index,follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-B/+XJIG7HATtkr20iXNK9CDQ9zHKsbPQ6/ADVTb5EjA=' https://www.googletagmanager.com https://funcloudsoc.my; style-src 'self'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://funcloudsoc.my; upgrade-insecure-requests">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(self), payment=()">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-B/+XJIG7HATtkr20iXNK9CDQ9zHKsbPQ6/ADVTb5EjA=' https://www.googletagmanager.com https://funcloudsoc.my; style-src 'self'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://funcloudsoc.my; upgrade-insecure-requests">
   <link rel="canonical" href="https://irfanrizal.my/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://irfanrizal.my/">
@@ -25,7 +25,7 @@
   <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggexSg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="asset/cloudspace-hero-v1.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="fonts.css?v=1">
-  <link rel="stylesheet" href="site.css?v=1">
+  <link rel="stylesheet" href="site.css?v=2">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2540'/%3E%3Cpath d='M18 17h9v30h-9zm14 0h17v8h-8v5h7v8h-7v9h-9z' fill='%23f8fafc'/%3E%3C/svg%3E">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Muhammad Irfan bin Rizal","jobTitle":"Cloud Computing & Application Student","affiliation":{"@type":"CollegeOrUniversity","name":"Universiti Teknikal Malaysia Melaka"},"address":{"@type":"PostalAddress","addressLocality":"Klang","addressRegion":"Selangor","addressCountry":"MY"},"email":"mailto:Irfanizzani46@gmail.com","telephone":"+60103796742","url":"https://irfanrizal.my/","sameAs":["https://github.com/ieyrfan","https://www.linkedin.com/in/irfanrizal2004"],"knowsAbout":["Cloud Computing","AWS","OpenStack","Cloud Security","Infrastructure Automation","DevOps"]}</script>
   <script>document.documentElement.classList.add('js');(()=>{const path=location.pathname.replace(/\/+$/,'')||'/';const pages={'/':'landing','/cloud':'cloud','/about':'about','/experience':'experience','/projects':'projects','/projects/pantalk':'project-pantalk','/projects/threat-nexus':'project-threat-nexus','/projects/omniverse':'project-omniverse','/projects/cspm':'project-cspm','/projects/data-governance':'project-data-governance','/projects/aegis':'project-aegis','/projects/niyyah':'project-niyyah','/projects/smartchef':'project-smartchef','/projects/funtechpay':'project-funtechpay','/stack':'stack','/security':'security','/journey':'journey','/certifications':'certifications','/lab':'lab','/contact':'contact'};document.documentElement.dataset.mode='day';document.documentElement.dataset.theme='day';document.documentElement.dataset.page=pages[path]||'landing'})()</script>
@@ -55,10 +55,29 @@
     <section class="dive" id="dive" data-on="landing">
       <div class="dive-view">
         <img class="dive-photo" src="asset/cloudspace-hero-v1.webp" alt="" width="1672" height="941">
+        <canvas class="dive-sky" id="sky" aria-hidden="true"></canvas>
         <div class="dive-copy wrap">
           <h1><span>Muhammad Irfan</span> <span>bin Rizal</span></h1>
           <p>I build and secure systems on AWS. I’m studying cloud computing at UTeM in Melaka, and my final year project is a honeypot that spots SSH attackers and blocks them without waiting for a person.</p>
           <div class="actions"><a class="btn" href="/projects/" data-route>See my projects</a><a class="plain" href="asset/Muhammad_Irfan_Resume.pdf?v=resume-20261106" target="_blank" rel="noopener">Résumé (PDF)</a></div>
+        </div>
+        <div class="sky-bar wrap">
+          <div class="sky-panel" id="skyPanel" hidden>
+            <label for="skyTime">Time of day <output id="skyClock" for="skyTime"></output></label>
+            <input id="skyTime" type="range" min="0" max="1439" step="5">
+            <fieldset><legend>Weather</legend>
+              <label><input type="radio" name="skyWeather" value="live" checked><span>Live</span></label>
+              <label><input type="radio" name="skyWeather" value="clear"><span>Clear</span></label>
+              <label><input type="radio" name="skyWeather" value="cloudy"><span>Cloudy</span></label>
+              <label><input type="radio" name="skyWeather" value="rain"><span>Rain</span></label>
+              <label><input type="radio" name="skyWeather" value="storm"><span>Storm</span></label>
+            </fieldset>
+            <div class="sky-actions"><button type="button" id="skyLocate">Use my location</button><button type="button" id="skyPause">Pause</button><button type="button" id="skyReset" hidden>Back to live</button></div>
+            <p id="skyNote" role="status">The city comes from your time zone.</p>
+            <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+          </div>
+          <p id="skyLine"></p>
+          <button class="sky-toggle" id="skyToggle" type="button" aria-expanded="false" aria-controls="skyPanel">Change sky</button>
         </div>
       </div>
     </section>
@@ -278,7 +297,8 @@
     </figure>
   </template>
 
-  <script src="analytics.js?v=portfolio-analytics-4" defer></script>
-  <script src="site.js?v=1" defer></script>
+  <script src="analytics.js?v=portfolio-analytics-5" defer></script>
+  <script src="sky.js?v=1" defer></script>
+  <script src="site.js?v=2" defer></script>
 </body>
 </html>

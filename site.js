@@ -293,7 +293,7 @@
     const progress = calm.matches ? 0 : Math.min(1, Math.max(0, scrollY / travel));
     dive.style.setProperty("--dive", progress.toFixed(4));
     dive.style.setProperty("--white", Math.min(1, Math.max(0, (progress - .35) / .6)).toFixed(4));
-    header.classList.toggle("solid", scrollY > (calm.matches ? innerHeight - 80 : travel * .8));
+    header.classList.toggle("solid", scrollY > (calm.matches ? innerHeight - 80 : travel * .62));
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll(); }); } };

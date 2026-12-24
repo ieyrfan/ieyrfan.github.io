@@ -4,6 +4,8 @@
 
 The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the cloud becomes the page. That is the only scroll effect on the site.
 
+The sky is live. `sky.js` draws the photograph through a WebGL shader: the clouds drift, and the light follows the time and weather in the visitor's city. The city comes from the browser's time zone, so nobody is asked for permission; "Use my location" is optional. Weather is from Open-Meteo. Text on the sky switches between navy and white (`data-sky`) and must stay at 4.5:1 or better in every sky. Without WebGL the plain photograph shows; with reduced motion the sky is a still frame.
+
 ## Rules
 
 - One typeface, Manrope. Hierarchy comes from size, weight and space.
@@ -17,10 +19,11 @@ The hero photograph sets everything: deep sky for text, pale sky for the one tin
 
 - `index.html`: every page's markup. `data-on` lists the routes a block belongs to.
 - `site.css`: all styles.
+- `sky.js`: the home page sky, its weather and its controls.
 - `site.js`: project, skill and lab content, routing, search, the diagram.
 - `analytics.js`: FunCloudSOC monitoring and consent-gated Google Analytics.
 - `build-routes.ps1`: copies `index.html` to each route with its own title and description. Run it after every edit to `index.html`.
 
 `style.css`, `portfolio-v*.css`, `neumorphism.css`, `modern.css`, `certifications-neu-preview.css`, `script.js` and `polish.js` belong to earlier designs and are no longer loaded.
 
-After changing `site.css`, `site.js` or `analytics.js`, raise its `?v=` number in `index.html` (and `404.html` for the stylesheet), then run the build script.
+After changing `site.css`, `site.js`, `sky.js` or `analytics.js`, raise its `?v=` number in `index.html` (and `404.html` for the stylesheet), then run the build script.
