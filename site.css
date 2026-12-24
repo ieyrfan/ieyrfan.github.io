@@ -68,7 +68,8 @@ html[data-page="landing"][data-sky="dark"] .site-header:not(.solid):not(.menu-op
 /* iPhone Safari shows about 10px more than 100lvh once its toolbar shrinks. */
 @media(pointer:coarse){.dive{--over:48px}}
 /* The first section slides up over the clouds, so no swipe lands on an empty screen. */
-html[data-page="landing"] .dive~.feature{position:relative;z-index:2;margin-top:-26vh;margin-top:-26lvh}
+html[data-page="landing"] .dive~.intro{position:relative;z-index:2;margin-top:-26vh;margin-top:-26lvh}
+html[data-page="landing"] .intro::before{content:"";position:absolute;inset:auto 0 100%;height:22vh;height:22lvh;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.55) 55%,#fff);pointer-events:none}
 html[data-page="landing"] .dive{display:block}
 .dive-view{position:sticky;top:0;height:calc(100vh + var(--over));height:calc(100lvh + var(--over));overflow:hidden;background:#dbe9f6}
 .dive-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 60%}
@@ -124,6 +125,18 @@ html[data-page="landing"] .dive{display:block}
 .split>div>p+p{margin-top:1.1em}
 .lede{font-size:clamp(19px,1.75vw,24px);line-height:1.5;color:var(--ink);letter-spacing:-.012em}
 
+/* Short introduction on the home page */
+.intro{background:#fff}
+.intro .wrap{padding-block:clamp(36px,5vw,72px) clamp(64px,9vw,120px)}
+.say{margin-top:clamp(18px,2vw,28px);max-width:19.5em;font-size:clamp(28px,4.4vw,60px);line-height:1.16;letter-spacing:-.036em;font-weight:600;color:var(--ink);text-wrap:wrap}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,3.5vw,52px);margin-top:clamp(48px,6vw,84px)}
+.path li{position:relative;padding-top:36px}
+.path li::before{content:"";position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--link)}
+.path li:last-child::before{background:var(--link)}
+.path li:not(:last-child)::after{content:"";position:absolute;left:23px;right:calc(-1*clamp(24px,3.5vw,52px) + 8px);top:6.5px;height:2px;background:var(--link);transform-origin:0 0}
+.path time,.path p{color:var(--quiet);font-size:16px}
+.path h3{margin:4px 0;font-size:clamp(20px,1.9vw,25px);line-height:1.25;letter-spacing:-.022em}
+
 /* FunCloud */
 .feature{background:var(--sky)}
 .feature .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center;padding-block:clamp(56px,7vw,100px)}
@@ -136,6 +149,10 @@ html[data-page="landing"] .dive{display:block}
 .trace text.sub{font-size:13px;font-weight:500;fill:var(--quiet);letter-spacing:0}
 .trace path{fill:none;stroke:#a9c3dc;stroke-width:1.5;transition:stroke .25s}
 .trace .tip{fill:#a9c3dc;stroke:none;transition:fill .25s}
+.trace .wire{stroke:var(--link);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:none}
+.trace g:is(.on,.was) .wire{stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.5,0,.3,1)}
+.trace g.on :is(rect,text,.tip){transition-delay:.38s}
+.trace g:first-child.on :is(rect,text){transition-delay:0s}
 .trace g.on rect{fill:var(--ink);stroke:var(--ink)}
 .trace g.on text{fill:#fff}
 .trace g.on text.sub{fill:#c3d6e9}
@@ -148,7 +165,8 @@ html[data-page="landing"] .dive{display:block}
 
 /* Project index */
 .works{border-top:1px solid var(--line);margin-top:clamp(28px,3.5vw,44px)}
-.works li{border-bottom:1px solid var(--line)}
+.works li,.rows>li{position:relative}
+.works li::after,.rows>li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform-origin:0 0}
 .works a{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,2.4fr);gap:8px clamp(24px,3.5vw,52px);align-items:baseline;padding:28px 0;color:var(--text);text-decoration:none}
 .works h3{font-size:clamp(23px,2.35vw,32px);line-height:1.15;letter-spacing:-.032em}
 .works a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
@@ -158,7 +176,7 @@ html[data-page="landing"] .dive{display:block}
 
 /* Dated rows: work, education, credentials */
 .rows{border-top:1px solid var(--line)}
-.rows>li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:8px clamp(24px,4vw,56px);padding:clamp(28px,3.4vw,44px) 0;border-bottom:1px solid var(--line)}
+.rows>li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:8px clamp(24px,4vw,56px);padding:clamp(28px,3.4vw,44px) 0}
 .rows time,.when{color:var(--quiet);font-size:16px;font-variant-numeric:tabular-nums}
 .rows h3+p{color:var(--quiet);margin-top:4px}
 .rows p+p{margin-top:14px;max-width:42em}
@@ -268,7 +286,10 @@ html[data-page="landing"] .dive{display:block}
 @media(max-width:700px){
   :root{--nav-h:60px}
   body{font-size:16.5px}
-  .split,.rows>li,.tools>div{grid-template-columns:minmax(0,1fr)}
+  .split,.rows>li,.tools>div,.path{grid-template-columns:minmax(0,1fr)}
+  .path li{padding:0 0 0 34px}
+  .path li::before{top:5px}
+  .path li:not(:last-child)::after{left:6.5px;right:auto;top:27px;bottom:-34px;width:2px;height:auto}
   .tools dl{grid-template-columns:minmax(0,1fr);gap:14px}
   .listing{columns:1}
   .notes summary{grid-template-columns:minmax(0,1fr) 20px}
@@ -297,18 +318,74 @@ html[data-page="landing"] .dive{display:block}
   .dive-copy{padding-top:84px}
   .dive h1{font-size:44px;max-width:none}
 }
+/* Movement. site.js adds .motion, then .in as things come into view; without it everything is simply there. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .dive h1 span{animation:out-of-cloud 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+  .dive h1 span+span{animation-delay:.12s}
+  .dive-copy>:is(p,.actions){animation:come-up .8s .4s cubic-bezier(.2,.7,.2,1) backwards}
+  .dive-copy>.actions{animation-delay:.52s}
+  .page-top h1{animation:come-up .7s cubic-bezier(.2,.7,.2,1) backwards}
+  .page-top p{animation:come-up .7s .1s cubic-bezier(.2,.7,.2,1) backwards}
+  .btn{transition:background-color .15s,transform .15s}
+  .btn:active{transform:scale(.97)}
+
+  .motion .lift{clip-path:inset(-.1em -1em -.16em)}
+  .motion .lift.in{clip-path:none}
+  .motion .lift>span{display:block;transition:transform .85s cubic-bezier(.2,.75,.2,1)}
+  .motion .lift:not(.in)>span{transform:translateY(112%)}
+
+  .motion :is(.works a,.rows>li>*,.tools>div>*,.notes summary){transition:opacity .7s var(--d,0s),transform .8s var(--d,0s) cubic-bezier(.2,.75,.2,1)}
+  .motion :is(.works li:not(.in) a,.rows>li:not(.in)>*,.tools>div:not(.in)>*,.notes article:not(.in) summary){opacity:0;transform:translateY(34px)}
+  .motion :is(.works li,.rows>li)::after{transition:transform 1.1s var(--d,0s) cubic-bezier(.5,0,.15,1)}
+  .motion :is(.works li,.rows>li):not(.in)::after{transform:scaleX(0)}
+
+  .motion .path li::before{transition:transform .4s calc(var(--i)*.65s) cubic-bezier(.3,1.5,.5,1)}
+  .motion .path li::after{transition:transform .65s calc(var(--i)*.65s + .15s) cubic-bezier(.5,0,.3,1)}
+  .motion .path li>*{transition:opacity .6s calc(var(--i)*.65s),transform .7s calc(var(--i)*.65s) cubic-bezier(.2,.75,.2,1)}
+  .motion .path:not(.in) li::before{transform:scale(0)}
+  .motion .path:not(.in) li::after{transform:scaleX(0)}
+  .motion .path:not(.in) li>*{opacity:0;transform:translateY(16px)}
+
+  .motion .flow li{transition:opacity .5s calc(var(--i)*.16s),transform .6s calc(var(--i)*.16s) cubic-bezier(.2,.75,.2,1)}
+  .motion .flow:not(.in) li{opacity:0;transform:translateX(-18px)}
+  .motion .bars i{transition:background-size 1.3s .15s cubic-bezier(.3,.7,.1,1)}
+  .motion .bars:not(.in) i{background-size:0 100%}
+
+  .motion .say span{color:#8195aa;transition:color .5s calc(var(--i)*30ms)}
+  .motion .say.in span{color:var(--ink)}
+
+  ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+  ::view-transition-old(project-title),::view-transition-new(project-title){height:100%;width:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){
+  .works h3{transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+  .works a:hover h3{transform:translateX(12px)}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:700px){
+  .motion .path:not(.in) li::after{transform:scaleY(0)}
+}
 @supports (animation-timeline:scroll()){
+  @media screen and (prefers-reduced-motion:no-preference){
+    /* The introduction is read into focus: each word darkens as it is scrolled up the screen. */
+    .motion .say{view-timeline:--say block}
+    .motion .say span{transition:none;animation:read 1ms linear both;animation-timeline:--say;animation-range:cover var(--at) cover calc(var(--at) + 7%)}
+  }
   @media(prefers-reduced-motion:no-preference){
     .dive-photo,.dive-sky,.dive-copy,.dive-view::after{animation:dive-zoom 1ms linear both;animation-timeline:scroll(root);animation-range:0px 50vh;animation-range:0px 50lvh}
     .dive-copy{animation-name:dive-copy}
     .dive-view::after{animation-name:dive-white}
   }
 }
+@keyframes out-of-cloud{from{opacity:0;transform:translateY(.3em) scale(1.04);filter:blur(16px)}}
+@keyframes come-up{from{opacity:0;transform:translateY(26px)}}
+@keyframes read{from{color:#8195aa}to{color:var(--ink)}}
 @keyframes dive-zoom{from{transform:scale(1)}to{transform:scale(1.85)}}
 @keyframes dive-copy{from{opacity:1}42%,to{opacity:0}}
 @keyframes dive-white{from,30%{opacity:0}to{opacity:.35}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   .dive{height:calc(100vh + var(--over));height:calc(100lvh + var(--over))}
-  html[data-page="landing"] .dive~.feature{margin-top:0}
+  html[data-page="landing"] .dive~.intro{margin-top:0}
+  html[data-page="landing"] .intro::before{display:none}
 }

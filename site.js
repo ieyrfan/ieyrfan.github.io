@@ -168,6 +168,44 @@
     details.append(head, body); article.append(details); $("#labGrid").append(article);
   });
 
+  /* ---------- Movement on scroll ---------- */
+
+  const motion = !calm.matches && "IntersectionObserver" in window;
+  root.classList.toggle("motion", motion);
+  const arrivals = motion && new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting || (entry.boundingClientRect.height && entry.boundingClientRect.bottom < 0)).forEach((entry, index) => {
+      arrivals.unobserve(entry.target);
+      entry.target.style.setProperty("--d", `${Math.min(index, 8) * .08}s`);
+      entry.target.classList.add("in");
+      const score = $(".score b", entry.target);
+      if (score) countUp(score, 42, 87);
+    });
+  }, { rootMargin: "0px 0px -10% 0px" });
+  function countUp(node, from, to) {
+    const begin = performance.now() + 350;
+    const tick = now => {
+      const t = Math.min(1, Math.max(0, (now - begin) / 1300));
+      node.textContent = `${Math.round(from + (to - from) * (1 - (1 - t) ** 3))}%`;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function animate(scope) {
+    if (!motion) return;
+    $$(".h-large,.feature h2,.contact h2", scope).forEach(heading => { const inner = el("span"); inner.append(...heading.childNodes); heading.append(inner); heading.classList.add("lift"); });
+    $$(".path,.flow", scope).forEach(list => Array.from(list.children).forEach((item, index) => item.style.setProperty("--i", index)));
+    $$(".say", scope).forEach(paragraph => {
+      const words = paragraph.textContent.trim().split(/\s+/);
+      paragraph.replaceChildren(...words.flatMap((word, index) => {
+        const span = el("span", word);
+        span.style.setProperty("--i", index);
+        span.style.setProperty("--at", `${(20 + index / words.length * 36).toFixed(2)}%`);
+        return [span, " "];
+      }));
+    });
+    $$(".lift,.works li,.rows>li,.tools>div,.notes article,.path,.flow,.bars,.say", scope).forEach(node => arrivals.observe(node));
+  }
+
   /* ---------- FunCloud diagram ---------- */
 
   const captions = ["Someone tries to log in over SSH.", "The honeypot lets them in and records everything.", "A rule matches what they typed.", "EventBridge starts the response.", "Their IP is blocked.", "I get a message on Telegram."];
@@ -175,14 +213,23 @@
     const figure = $("#traceTemplate").content.firstElementChild.cloneNode(true);
     const steps = $$("g", figure), caption = $("figcaption span", figure), button = $("button", figure);
     let timer = 0;
+    $$("path:not(.tip)", figure).forEach(path => { const wire = path.cloneNode(); wire.classList.add("wire"); wire.setAttribute("pathLength", "1"); path.after(wire); });
     const show = index => {
       steps.forEach((step, i) => { step.classList.toggle("on", i === index); step.classList.toggle("was", i < index); });
       caption.textContent = captions[index];
-      button.textContent = "Run it again";
+      button.textContent = "Stop";
       if (index < steps.length - 1) timer = setTimeout(show, 1500, index + 1);
-      else timer = setTimeout(() => steps.forEach(step => { step.classList.remove("on"); step.classList.add("was"); }), 2200);
+      else timer = setTimeout(finish, 2200);
     };
-    button.addEventListener("click", () => { clearTimeout(timer); show(0); });
+    const finish = () => { clearTimeout(timer); timer = 0; steps.forEach(step => { if (step.classList.contains("on")) step.classList.replace("on", "was"); }); button.textContent = "Run it again"; };
+    const start = () => { clearTimeout(timer); show(0); };
+    button.addEventListener("click", () => { caption.setAttribute("aria-live", "polite"); timer ? finish() : start(); });
+    // Plays once by itself when it scrolls into view, without interrupting a screen reader.
+    if (motion) {
+      caption.setAttribute("aria-live", "off");
+      const seen = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { seen.disconnect(); if (!timer && !steps.some(step => step.classList.contains("was"))) start(); } }, { threshold: .55 });
+      seen.observe(figure);
+    }
     return figure;
   }
   $$("[data-trace-slot]").forEach(slot => slot.append(createTrace()));
@@ -223,6 +270,8 @@
       row.append(el("h2", heading, "h-mid"), text);
       return row;
     }));
+
+    animate(figure);
 
     const next = order[(order.indexOf(slug) + 1) % order.length];
     $("#caseNext").href = `/projects/${next}/`;
@@ -270,20 +319,33 @@
     onScroll();
     dispatchEvent(new CustomEvent("portfolio:route", { detail: { path: clean, page, title: route[1] } }));
   }
-  function routeTo(path) {
+  function routeTo(path, title) {
     const clean = normalise(path);
     if (!routes[clean]) { location.href = path; return; }
-    history.pushState({}, "", clean === "/" ? "/" : `${clean}/`);
-    applyRoute(clean);
-    scrollTo(0, 0);
-    $("#main").focus({ preventScroll: true });
+    const change = () => {
+      history.pushState({}, "", clean === "/" ? "/" : `${clean}/`);
+      applyRoute(clean);
+      scrollTo(0, 0);
+      $("#main").focus({ preventScroll: true });
+    };
+    if (!motion || !document.startViewTransition) { change(); return; }
+    // A project's name travels from the list to the top of its own page.
+    const target = title && $("#caseTitle");
+    if (title) title.style.viewTransitionName = "project-title";
+    const transition = document.startViewTransition(() => {
+      if (title) { title.style.viewTransitionName = ""; target.style.viewTransitionName = "project-title"; }
+      change();
+    });
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => { if (target) target.style.viewTransitionName = ""; });
   }
   document.addEventListener("click", event => {
     const link = event.target.closest("a[data-route]");
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     toggleMenu(false);
-    routeTo(link.pathname);
+    const slug = link.pathname.match(/^\/projects\/([^/]+)/)?.[1], row = link.closest("[data-project]");
+    routeTo(link.pathname, slug && row?.dataset.project === slug && row.id !== "caseStudy" ? $("h2,h3", row) : null);
   });
   addEventListener("popstate", () => applyRoute(location.pathname));
   // <base href="/"> would send a plain "#main" link to the home page.
@@ -341,6 +403,8 @@
     if (event.key === "Escape" && nav.classList.contains("open")) { toggleMenu(false); menuToggle.focus(); }
   });
 
+  $$(".score").forEach(score => { score.innerHTML = score.textContent.replace("87%", "<b>87%</b>"); });
+  animate(document);
   $("#year").textContent = String(new Date().getFullYear());
   applyRoute(location.pathname);
 })();

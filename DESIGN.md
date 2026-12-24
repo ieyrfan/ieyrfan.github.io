@@ -2,7 +2,7 @@
 
 ## Idea
 
-The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the page slides up over it. The dive runs on the compositor (`animation-timeline: scroll()`), with `site.js` as the fallback; don't move it back into the shader, it stutters on phones. That is the only scroll effect on the site.
+The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the page slides up over it. The dive runs on the compositor (`animation-timeline: scroll()`), with `site.js` as the fallback; don't move it back into the shader, it stutters on phones. The home page then introduces Irfan before it shows any project.
 
 The sky is live. `sky.js` draws the photograph through a WebGL shader: the clouds drift, and the light follows the time and weather in the visitor's city. The city comes from the browser's time zone, so nobody is asked for permission; "Use my location" is optional. Weather is from Open-Meteo. Text on the sky switches between navy and white (`data-sky`) and must stay at 4.5:1 or better in every sky. Without WebGL the plain photograph shows; with reduced motion the sky is a still frame.
 
@@ -12,7 +12,7 @@ The sky is live. `sky.js` draws the photograph through a WebGL shader: the cloud
 - Rows with hairlines, not cards. FunCloud is the only project with its own band and diagram.
 - Copy is first person and specific. A number appears only if the project README or résumé backs it.
 - No pretend system messages, section numbers, uppercase eyebrow labels or status pills.
-- Motion answers the visitor: the cloud follows the scroll, and the FunCloud diagram runs when its button is pressed. `prefers-reduced-motion` turns both transitions and the cloud zoom off.
+- Each kind of content has its own movement: the introduction darkens word by word with the scroll, the study path draws itself, headings rise from behind their baseline, list hairlines draw across, the FunCloud diagram plays once when it is reached, and a project’s name travels from the list to its page. Movement never hides content for good: without `.motion` (set by `site.js`) everything is visible. `prefers-reduced-motion` turns all of it off.
 - Text is at least 14px and meets 4.5:1 contrast on flat backgrounds.
 
 ## Files
