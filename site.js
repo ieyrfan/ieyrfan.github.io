@@ -286,13 +286,14 @@
 
   /* ---------- Hero: scroll down into the cloud ---------- */
 
-  const dive = $("#dive");
+  // Where the browser can tie the dive to the scroll itself (site.css), it does so without this script.
+  const dive = $("#dive"), native = window.CSS?.supports?.("animation-timeline: scroll()");
   function onScroll() {
     if (root.dataset.page !== "landing") return;
-    const travel = Math.max(1, dive.offsetHeight - innerHeight);
+    const travel = Math.max(1, dive.offsetHeight - dive.firstElementChild.offsetHeight);
     const progress = calm.matches ? 0 : Math.min(1, Math.max(0, scrollY / travel));
-    dive.style.setProperty("--dive", progress.toFixed(4));
-    dive.style.setProperty("--white", Math.min(1, Math.max(0, (progress - .35) / .6)).toFixed(4));
+    if (!native) dive.style.setProperty("--dive", progress.toFixed(4));
+    if (!native) dive.style.setProperty("--white", Math.max(0, (progress - .3) / 2).toFixed(4));
     header.classList.toggle("solid", scrollY > (calm.matches ? innerHeight - 80 : travel * .62));
   }
   let queued = false;

@@ -63,16 +63,21 @@ html[data-page="landing"] .site-header{position:fixed;inset:0 0 auto;transition:
 html[data-page="landing"] .site-header:not(.solid){background:transparent;border-color:transparent}
 html[data-page="landing"][data-sky="dark"] .site-header:not(.solid):not(.menu-open) :is(.wordmark,.site-nav a,.menu-toggle){color:#fff}
 
-/* Landing: scrolling flies the camera down into the cloud, which becomes the page. */
-.dive{height:175vh;height:175lvh;position:relative}
+/* Landing: scrolling flies the camera down into the cloud, and the page slides up over it. */
+.dive{--over:0px;height:calc(150vh + var(--over));height:calc(150lvh + var(--over));position:relative}
+/* iPhone Safari shows about 10px more than 100lvh once its toolbar shrinks. */
+@media(pointer:coarse){.dive{--over:48px}}
+/* The first section slides up over the clouds, so no swipe lands on an empty screen. */
+html[data-page="landing"] .dive~.feature{position:relative;z-index:2;margin-top:-26vh;margin-top:-26lvh}
 html[data-page="landing"] .dive{display:block}
-.dive-view{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#dbe9f6}
-.dive-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 60%;transform-origin:62% 88%;transform:scale(calc(1 + var(--dive,0)*1.15));will-change:transform}
+.dive-view{position:sticky;top:0;height:calc(100vh + var(--over));height:calc(100lvh + var(--over));overflow:hidden;background:#dbe9f6}
+.dive-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 60%}
 .dive-sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.dive-photo,.dive-sky{transform-origin:62% 88%;transform:scale(calc(1 + var(--dive,0)*.85));will-change:transform}
 .live .dive-sky{opacity:1}
 .live .dive-photo,.wait .dive-photo{visibility:hidden}
 .dive-view:not(.live)::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.2) 45%,transparent 70%)}
-.dive-view::after{content:"";position:absolute;inset:0;z-index:3;background:#fff;opacity:var(--white,0);pointer-events:none}
+.dive-view::after{content:"";position:absolute;inset:0;z-index:3;background:#fff;opacity:var(--white,0);pointer-events:none;will-change:opacity}
 .dive-copy{position:relative;z-index:2;padding-top:clamp(112px,17vh,190px);opacity:calc(1 - var(--dive,0)*2.4)}
 .dive h1{font-size:clamp(44px,8.1vw,122px);line-height:.98;letter-spacing:-.052em;max-width:12em}
 .dive h1 span{display:inline-block}
@@ -80,7 +85,7 @@ html[data-page="landing"] .dive{display:block}
 .dive[data-sky="dark"] :is(h1,.dive-copy p,.plain){color:#fff}
 .dive[data-sky="dark"] .btn{background:#fff;color:var(--ink)}
 .dive[data-sky="dark"] .btn:hover{background:#d9e8f7}
-.sky-bar{position:absolute;left:0;right:0;bottom:calc(100vh - 100svh + 22px);bottom:calc(100lvh - 100svh + 22px);z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;pointer-events:none}
+.sky-bar{position:absolute;left:0;right:0;bottom:calc(100vh - 100svh + 22px + var(--over));bottom:calc(100lvh - 100svh + 22px + var(--over));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;pointer-events:none}
 .sky-bar>*{pointer-events:auto}
 .sky-bar>p,.sky-toggle{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:6px;font-size:15px;font-weight:600}
 .sky-bar>p{background:rgba(14,37,64,.78);color:#fff;font-variant-numeric:tabular-nums}
@@ -280,17 +285,28 @@ html[data-page="landing"] .dive{display:block}
 @media(max-width:559px) and (max-height:660px){
   .dive-copy{padding-top:80px}
   .dive-copy p{margin-top:14px;font-size:16px;line-height:1.45}
-  .sky-bar{bottom:calc(100vh - 100svh + 12px);bottom:calc(100lvh - 100svh + 12px);flex-wrap:nowrap}
+  .sky-bar{bottom:calc(100vh - 100svh + 12px + var(--over));bottom:calc(100lvh - 100svh + 12px + var(--over));flex-wrap:nowrap}
   .sky-bar>p{min-width:0;line-height:1.25}
   .sky-toggle{flex:none}
 }
 @media(max-height:520px) and (min-width:560px){
-  .sky-bar{flex-wrap:nowrap;justify-content:flex-end;bottom:calc(100vh - 100svh + 12px);bottom:calc(100lvh - 100svh + 12px)}
+  .sky-bar{flex-wrap:nowrap;justify-content:flex-end;bottom:calc(100vh - 100svh + 12px + var(--over));bottom:calc(100lvh - 100svh + 12px + var(--over))}
   .sky-panel{left:auto;right:var(--gutter);width:min(560px,calc(100vw - var(--gutter)*2));max-height:calc(100svh - 128px);overflow:auto;padding:14px 20px}
   .dive-copy{padding-top:84px}
   .dive h1{font-size:44px;max-width:none}
 }
+@supports (animation-timeline:scroll()){
+  @media(prefers-reduced-motion:no-preference){
+    .dive-photo,.dive-sky,.dive-copy,.dive-view::after{animation:dive-zoom 1ms linear both;animation-timeline:scroll(root);animation-range:0px 50vh;animation-range:0px 50lvh}
+    .dive-copy{animation-name:dive-copy}
+    .dive-view::after{animation-name:dive-white}
+  }
+}
+@keyframes dive-zoom{from{transform:scale(1)}to{transform:scale(1.85)}}
+@keyframes dive-copy{from{opacity:1}42%,to{opacity:0}}
+@keyframes dive-white{from,30%{opacity:0}to{opacity:.35}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
-  .dive{height:100vh;height:100lvh}
+  .dive{height:calc(100vh + var(--over));height:calc(100lvh + var(--over))}
+  html[data-page="landing"] .dive~.feature{margin-top:0}
 }

@@ -90,7 +90,7 @@ varying vec2 p;
 uniform sampler2D img;
 uniform vec2 size,ptr,ptrv;
 uniform vec3 zen,hor,shd,mid,lit;
-uniform float t,photo,night,alt,cover,rain,storm,snow,fog,wind,dive,push,flash,flashx,moon,scrim,drk;
+uniform float t,photo,night,alt,cover,rain,storm,snow,fog,wind,push,flash,flashx,moon,scrim,drk;
 const float H=.392;
 float h1(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float ns(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -98,8 +98,7 @@ vec3 tex(vec2 u){return texture2D(img,clamp(u,.002,.998)).rgb;}
 void main(){
   float A=size.x/size.y,I=1672./941.;
   vec2 asp=vec2(A,1.);
-  vec2 org=vec2(.62,.88);
-  vec2 q=org+(p-org)/(1.+dive*1.15);
+  vec2 q=p;
   vec2 sc=A>I?vec2(1.,I/A):vec2(A/I,1.);
   float low=smoothstep(.45,.05,abs(alt))*(1.-cover);
   float px=A<1.?mix(.22,.015,low):.38;
@@ -160,7 +159,7 @@ void main(){
   c+=vec3(.72,.78,1.)*flash*(exp(-abs(p.x-flashx)*4.)*.6+.12)*(.4+k);
   c=mix(c,mix(hor,mid,.5),fog*.6);
   // Rain and snow fall in front of everything.
-  for(int i=0;i<3;i++){
+  if(rain+snow>.005)for(int i=0;i<3;i++){
     float n=float(i),z=1.+n*.75;
     vec2 v=p*asp;v.x+=v.y*(.09+wind*.2);
     v=v*vec2(58.,4.6)*z;v.y-=t*(7.6-n*.8)*(.8+rain*.4);
@@ -202,7 +201,8 @@ void main(){
     ready = true;
   }
 
-  let quality = matchMedia("(pointer: coarse)").matches ? 1.25 : 1;
+  const touch = matchMedia("(pointer: coarse)").matches;
+  let quality = touch ? 1.1 : 1;
   function fit() {
     const scale = Math.min(devicePixelRatio || 1, quality), w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
     if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
@@ -240,51 +240,71 @@ void main(){
     ["photo", "night", "alt", "cover", "rain", "storm", "snow", "fog", "wind"].forEach((name, i) => one(name, state[15 + i]));
     gl.uniform2f(place.size, canvas.width, canvas.height);
     gl.uniform2f(place.ptr, pointer.x, pointer.y); gl.uniform2f(place.ptrv, pointer.vx, pointer.vy);
-    one("t", clock); one("dive", parseFloat(dive.style.getPropertyValue("--dive")) || 0); one("push", pointer.push);
+    one("t", clock); one("push", pointer.push);
     one("flash", flash); one("flashx", flashX); one("moon", moonPhase());
     drkNow = !drawn ? +dark : mix(drkNow, +dark, pull * 1.4 > 1 ? 1 : pull * 1.4);
     one("drk", drkNow); one("scrim", drkNow * (.52 + .22 * (1 - clamp(Math.abs(state[17]) * 2.2))) + (1 - drkNow) * .46);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    if (time - edgeAt > 900) { edgeAt = time; paintEdges(); }
+    // Reading a pixel back stalls the GPU, so never do it during a swipe.
+    if (time - edgeAt > (moving ? 900 : 6000) && !scrolling(time)) { edgeAt = time; paintEdges(); }
     if (!drawn) { drawn = true; view.classList.add("live"); view.classList.remove("wait"); }
     return moving;
   }
   let drkNow = 0;
 
+  // Measured once per resize: the iPhone toolbar changes innerHeight in the middle of a swipe.
+  let travel = 1, scrolledAt = -1e9;
+  const measure = () => { travel = Math.max(1, dive.offsetHeight - view.offsetHeight); };
+  const scrolling = time => time - scrolledAt < 160;
+
   // Safari on iPhone colours the strip behind the clock with the page background,
   // so the background follows the top row of the sky.
-  const edge = new Uint8Array(4);
+  // Its toolbar takes the colour of the box behind it, so that box follows the bottom row.
+  const edge = new Uint8Array(4), foot = [0, 0, 0];
   function paintEdges() {
     if (root.dataset.page !== "landing") return;
     gl.readPixels(canvas.width >> 1, canvas.height - 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, edge);
-    setEdge(scrollY > dive.offsetHeight - innerHeight * 1.15 ? "" : `rgb(${edge[0]},${edge[1]},${edge[2]})`);
+    foot.fill(0);
+    const low = Math.round(canvas.height * .06), probe = new Uint8Array(4);
+    for (let i = 1; i < 8; i++) { gl.readPixels(canvas.width * i >> 3, low, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probe); foot.forEach((v, c) => { foot[c] = v + probe[c] / 7; }); }
+    view.style.backgroundColor = `rgb(${foot.map(Math.round)})`;
+    setEdge(scrollY > travel * .62 ? "" : `rgb(${edge[0]},${edge[1]},${edge[2]})`);
   }
   const themeMeta = $('meta[name="theme-color"]');
+  let edgeNow = null;
   function setEdge(colour) {
+    if (colour === edgeNow) return;
+    edgeNow = colour;
     document.body.style.backgroundColor = colour;
     themeMeta?.setAttribute("content", colour || "#ffffff");
   }
 
+  // Phones that drop frames during a swipe hold the sky still until the finger rests.
+  let tick = 0, beat = 16, hold = false;
   let frame = 0, onScreen = false, paused = false, lost = false;
   function loop(time) {
     frame = 0;
     if (!ready || lost || !onScreen || document.hidden) return;
+    if (tick && time - tick < 200 && scrolling(time)) { beat = mix(beat, time - tick, .12); if (touch && beat > 24) hold = true; }
+    tick = time;
+    if (hold && scrolling(time)) { last = time - 33; frame = requestAnimationFrame(loop); return; }
     if (time - last < 30) { frame = requestAnimationFrame(loop); return; } // about 30 frames a second is enough for clouds
     const gap = time - last;
     const moving = draw(time);
     last = time;
     // Drop resolution on devices that can't keep up.
-    if (gap > 55 && gap < 400) { if (++slow > 40 && quality > .6) { quality *= .75; slow = 0; } } else slow = Math.max(0, slow - 1);
+    if (gap > 55 && gap < 400) { if (++slow > 15 && quality > .6) { quality *= .75; slow = 0; } } else slow = Math.max(0, slow - 1);
     if (!(calm.matches || paused) || moving) frame = requestAnimationFrame(loop);
   }
   const wake = () => { if (!frame && ready) { last = performance.now() - 33; frame = requestAnimationFrame(loop); } };
 
   new IntersectionObserver(entries => { onScreen = entries[0].isIntersecting; onScreen ? wake() : root.dataset.page !== "landing" && setEdge(""); }).observe(view);
   document.addEventListener("visibilitychange", wake);
-  addEventListener("resize", wake);
-  addEventListener("scroll", () => { if (onScreen) wake(); view.classList.toggle("away", (parseFloat(dive.style.getPropertyValue("--dive")) || 0) > .3); if (ready) { if (scrollY > dive.offsetHeight - innerHeight * 1.15) setEdge(""); } }, { passive: true });
-  addEventListener("portfolio:route", () => { if (root.dataset.page !== "landing") setEdge(""); });
+  measure();
+  addEventListener("resize", () => { measure(); wake(); });
+  addEventListener("scroll", () => { if (onScreen) wake(); scrolledAt = performance.now(); view.classList.toggle("away", scrollY > travel * .3); if (ready) { if (scrollY > travel * .62) setEdge(""); } }, { passive: true });
+  addEventListener("portfolio:route", () => { measure(); if (root.dataset.page !== "landing") setEdge(""); });
   canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; drawn = false; view.classList.remove("live"); });
   canvas.addEventListener("webglcontextrestored", () => { lost = false; setup(); wake(); });
 

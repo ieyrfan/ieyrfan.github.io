@@ -2,7 +2,7 @@
 
 ## Idea
 
-The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the cloud becomes the page. That is the only scroll effect on the site.
+The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the page slides up over it. The dive runs on the compositor (`animation-timeline: scroll()`), with `site.js` as the fallback; don't move it back into the shader, it stutters on phones. That is the only scroll effect on the site.
 
 The sky is live. `sky.js` draws the photograph through a WebGL shader: the clouds drift, and the light follows the time and weather in the visitor's city. The city comes from the browser's time zone, so nobody is asked for permission; "Use my location" is optional. Weather is from Open-Meteo. Text on the sky switches between navy and white (`data-sky`) and must stay at 4.5:1 or better in every sky. Without WebGL the plain photograph shows; with reduced motion the sky is a still frame.
 
