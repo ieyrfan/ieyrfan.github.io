@@ -227,6 +227,8 @@ html[data-page="landing"] .dive{display:block}
 .contact :focus-visible,.site-footer :focus-visible{outline-color:#9fd0ff}
 .site-footer{position:relative;margin-top:-1px;background:var(--deep);color:#b4c9dd;font-size:15px}
 .site-footer .wrap>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 32px;border-top:1px solid #345472;padding-block:22px 28px}
+.site-footer ul{display:flex;flex-wrap:wrap;gap:4px 40px;border-top:1px solid #345472;padding-block:20px}
+.site-footer li a{display:inline-block;padding:10px 0;margin-right:6px;color:#fff;font-weight:600}
 .site-footer button{background:none;border:0;padding:10px 0;margin-left:26px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;cursor:pointer}
 .site-footer button:hover{color:#fff}
 

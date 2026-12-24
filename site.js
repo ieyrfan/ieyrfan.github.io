@@ -14,6 +14,7 @@
       name: "FunCloud",
       lede: "A honeypot on AWS that catches SSH attackers, works out what they’re doing and blocks them.",
       made: "Final year project. EC2, Lambda, DynamoDB, EventBridge, Flask and Chart.js.",
+      site: ["https://funcloudsoc.my", "Live SOC (sign-in only)"],
       source: "Threat-Nexus-XDR-Enterprise-Cloud-Cybersecurity-Platform",
       body: [
         ["The problem", "Spotting an attack is only the start. Someone still has to read the log, decide what it means, block the source and tell the team. I wanted to see how much of that could happen without a person."],
@@ -27,6 +28,7 @@
       name: "IFHX DataSentinel",
       lede: "Upload a document and get the same file back with the personal data covered.",
       made: "Lambda, API Gateway, Textract, DynamoDB, CloudWatch, SNS and FastAPI.",
+      site: ["https://ifhx.my", "IFHX, the team behind it"],
       source: "cloud-data-governance",
       flow: ["Document in", "Read text or OCR", "Find personal data", "Redact or keep", "Read it again", "Protected file out"],
       body: [
@@ -195,6 +197,9 @@
     $("#caseLede").textContent = data.lede;
     $("#caseMade").textContent = data.made;
     $("#caseSource").href = github + data.source;
+    const site = $("#caseSite");
+    site.hidden = !data.site;
+    if (data.site) [site.href, site.textContent] = data.site;
     $("#caseStudy").dataset.project = slug;
 
     const figure = $("#caseFigure");
