@@ -196,10 +196,10 @@
     banner.id = "analyticsConsent";
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-labelledby", "analyticsConsentTitle");
-    banner.innerHTML = `<div><span>PRIVACY / ANALYTICS</span><strong id="analyticsConsentTitle">Help improve this portfolio.</strong><p>Security monitoring (FunCloudSOC) runs on every visit. It records your IP address, browser, pages visited and suspicious activity, and may capture a page snapshot during an attack alert. Google Analytics runs only if you allow it.</p></div><div><button type="button" data-analytics-choice="denied">ONLY NECESSARY</button><button type="button" data-analytics-choice="granted">ALLOW ANALYTICS</button></div>`;
+    banner.innerHTML = `<div><strong id="analyticsConsentTitle">Privacy on this site</strong><p>Security monitoring (FunCloudSOC) runs on every visit. It records your IP address, browser, pages visited and suspicious activity, and may capture a page snapshot during an attack alert. Google Analytics runs only if you allow it.</p></div><div><button type="button" data-analytics-choice="denied">No analytics</button><button type="button" data-analytics-choice="granted">Allow analytics</button></div>`;
     document.body.appendChild(banner);
     requestAnimationFrame(() => banner.classList.add("visible"));
-    banner.querySelector("[data-analytics-choice='granted']")?.focus({ preventScroll: true });
+    if (force) banner.querySelector("button")?.focus({ preventScroll: true });
   }
 
   function saveConsent(choice) {
