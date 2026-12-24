@@ -181,11 +181,11 @@
       if (score) countUp(score, 42, 87);
     });
   }, { rootMargin: "0px 0px -10% 0px" });
-  function countUp(node, from, to) {
+  function countUp(node, from, to, unit = "%", length = 1300) {
     const begin = performance.now() + 350;
     const tick = now => {
-      const t = Math.min(1, Math.max(0, (now - begin) / 1300));
-      node.textContent = `${Math.round(from + (to - from) * (1 - (1 - t) ** 3))}%`;
+      const t = Math.min(1, Math.max(0, (now - begin) / length));
+      node.textContent = `${Math.round(from + (to - from) * (unit ? 1 - (1 - t) ** 3 : t))}${unit}`;
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -233,6 +233,53 @@
     return figure;
   }
   $$("[data-trace-slot]").forEach(slot => slot.append(createTrace()));
+
+  /* ---------- Project drawings ---------- */
+
+  const stage = $("#stage"), sceneRows = $$("#showcase>li"), wide = matchMedia("(min-width: 901px)");
+  const scenes = Object.fromEntries($$(".scene", $("#sceneTemplates").content).map(figure => [figure.dataset.scene, figure.cloneNode(true)]));
+
+  // 55 findings: the first 12 are critical, 43 get fixed. Same numbers as the project page.
+  const unfixed = new Set([15, 19, 24, 27, 31, 34, 38, 41, 45, 48, 51, 54]);
+  const cells = $(".cells", scenes.cspm);
+  for (let i = 0, n = 0; i < 55; i++) {
+    const cell = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    Object.entries({ x: 22 + i % 11 * 33, y: 34 + Math.floor(i / 11) * 33, width: 26, height: 26, rx: 4 }).forEach(([name, value]) => cell.setAttribute(name, value));
+    if (i < 12) cell.classList.add("urgent");
+    if (!unfixed.has(i)) { cell.classList.add("fixed"); cell.style.setProperty("--n", n++); }
+    cells.append(cell);
+  }
+
+  function playScene(figure) {
+    if (!motion) return;
+    figure.classList.remove("play");
+    figure.getBoundingClientRect();
+    figure.classList.add("play");
+    if (figure === scenes.cspm) countUp($(".count", figure), 0, 43, "", 2800);
+  }
+  function showScene(row) {
+    if (!wide.matches || row.classList.contains("now")) return;
+    sceneRows.forEach(other => { other.classList.toggle("now", other === row); scenes[other.dataset.project].classList.toggle("now", other === row); });
+    playScene(scenes[row.dataset.project]);
+  }
+  function seatScenes() {
+    sceneRows.forEach(row => { const figure = scenes[row.dataset.project]; row.classList.remove("now"); figure.classList.remove("now", "play"); wide.matches ? stage.append(figure) : row.prepend(figure); });
+    if (wide.matches) { sceneRows[0].classList.add("now"); scenes[sceneRows[0].dataset.project].classList.add("now"); }
+  }
+  seatScenes();
+  wide.addEventListener?.("change", seatScenes);
+  if ("IntersectionObserver" in window) {
+    // Wide screens: the row crossing the middle of the window picks the drawing.
+    const middle = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting && wide.matches) { const figure = scenes[entry.target.dataset.project]; if (entry.target.classList.contains("now")) { if (!figure.classList.contains("play")) playScene(figure); } else showScene(entry.target); } }), { rootMargin: "-50% 0px -49% 0px" });
+    sceneRows.forEach(row => { middle.observe(row); row.addEventListener("focusin", () => showScene(row)); });
+    // Phones: each drawing plays when most of it is visible, and again on a later visit.
+    const near = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+      if (wide.matches) return;
+      if (!isIntersecting) target.classList.remove("play");
+      else if (intersectionRatio >= .6 && !target.classList.contains("play")) playScene(target);
+    }), { threshold: [0, .6] });
+    Object.values(scenes).forEach(figure => near.observe(figure));
+  }
 
   /* ---------- Case studies ---------- */
 

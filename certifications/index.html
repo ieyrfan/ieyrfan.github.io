@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="https://irfanrizal.my/asset/cloudspace-social-preview.png">
   <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggexSg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts.css?v=1">
-  <link rel="stylesheet" href="site.css?v=5">
+  <link rel="stylesheet" href="site.css?v=6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2540'/%3E%3Cpath d='M18 17h9v30h-9zm14 0h17v8h-8v5h7v8h-7v9h-9z' fill='%23f8fafc'/%3E%3C/svg%3E">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Muhammad Irfan bin Rizal","jobTitle":"Cloud Computing & Application Student","affiliation":{"@type":"CollegeOrUniversity","name":"Universiti Teknikal Malaysia Melaka"},"address":{"@type":"PostalAddress","addressLocality":"Klang","addressRegion":"Selangor","addressCountry":"MY"},"email":"mailto:Irfanizzani46@gmail.com","telephone":"+60103796742","url":"https://irfanrizal.my/","sameAs":["https://github.com/ieyrfan","https://www.linkedin.com/in/irfanrizal2004"],"knowsAbout":["Cloud Computing","AWS","OpenStack","Cloud Security","Infrastructure Automation","DevOps"]}</script>
   <script>document.documentElement.classList.add('js');(()=>{const path=location.pathname.replace(/\/+$/,'')||'/';const pages={'/':'landing','/cloud':'cloud','/about':'about','/experience':'experience','/projects':'projects','/projects/pantalk':'project-pantalk','/projects/threat-nexus':'project-threat-nexus','/projects/omniverse':'project-omniverse','/projects/cspm':'project-cspm','/projects/data-governance':'project-data-governance','/projects/aegis':'project-aegis','/projects/niyyah':'project-niyyah','/projects/smartchef':'project-smartchef','/projects/funtechpay':'project-funtechpay','/stack':'stack','/security':'security','/journey':'journey','/certifications':'certifications','/lab':'lab','/contact':'contact'};document.documentElement.dataset.mode='day';document.documentElement.dataset.theme='day';document.documentElement.dataset.page=pages[path]||'landing'})()</script>
@@ -121,12 +121,15 @@
 
     <section class="block wrap" data-on="landing cloud projects" aria-labelledby="worksTitle">
       <h2 class="h-large" id="worksTitle">Other work</h2>
-      <ul class="works">
+      <div class="showcase">
+      <ul class="works" id="showcase">
         <li data-project="data-governance"><a href="/projects/data-governance/" data-route><h3>IFHX DataSentinel</h3><p>Finds and redacts personal data in documents, including Malaysian NRIC numbers. If it can’t confirm the redaction worked, it doesn’t return the file. Selected for a demo booth at AWS Cloud &amp; AI Day Malaysia 2026.</p><span>Lambda, API Gateway, Textract, DynamoDB</span></a></li>
         <li data-project="cspm"><a href="/projects/cspm/" data-route><h3>Cloud security posture audit</h3><p>Scans an AWS account against the CIS benchmark, then fixes what it finds with Terraform. <span class="score">Compliance went from 42% to 87%.</span></p><span>Prowler, Python, Terraform, GitHub Actions</span></a></li>
         <li data-project="omniverse"><a href="/projects/omniverse/" data-route><h3>Omniverse</h3><p>Disaster recovery across two AWS regions. A small standby site waits in the second region and takes over when the first one fails.</p><span>Terraform, Route 53, RDS, Boto3</span></a></li>
         <li data-project="pantalk"><a href="/projects/pantalk/" data-route><h3>PanTalk</h3><p>A messaging app where your identity can be temporary, you connect by QR code, and messages can disappear.</p><span>React, Node.js, Socket.IO, PostgreSQL</span></a></li>
       </ul>
+      <div class="stage" id="stage"></div>
+      </div>
       <p class="after" data-on="landing cloud"><a href="/projects/" data-route>All nine projects</a></p>
     </section>
 
@@ -311,8 +314,45 @@
     </figure>
   </template>
 
+  <template id="sceneTemplates">
+    <figure class="scene" data-scene="data-governance"><svg viewBox="0 0 400 310" role="img" aria-label="A form with an IC number, phone number and address. Each one is covered with a black bar, then the page is read again to confirm nothing is left.">
+      <rect class="box" x="44" y="14" width="312" height="282" rx="6"/>
+      <text x="68" y="52" class="big">Application form</text>
+      <text class="sub" x="68" y="92">Name</text><text x="158" y="92">Nama Contoh</text>
+      <text class="sub" x="68" y="128">IC</text><text x="158" y="128">000000-00-0000</text>
+      <text class="sub" x="68" y="164">Phone</text><text x="158" y="164">012-000 0000</text>
+      <text class="sub" x="68" y="200">Address</text><text x="158" y="200">Jalan Contoh, Klang</text>
+      <rect class="bar b1" x="154" y="110" width="158" height="26" rx="3"/><rect class="bar b2" x="154" y="146" width="132" height="26" rx="3"/><rect class="bar b3" x="154" y="182" width="172" height="26" rx="3"/>
+      <path class="hair" d="M68 230h264"/>
+      <g class="pass"><path class="tick" pathLength="1" d="M69 260l7 7 13-15"/><text x="104" y="266">Read again, nothing left</text></g>
+      <path class="scan" d="M44 70h312"/>
+    </svg></figure>
+    <figure class="scene" data-scene="cspm"><svg viewBox="0 0 400 310" role="img" aria-label="Fifty-five squares, one for each finding. The twelve critical ones are fixed first, and 43 are fixed in the end.">
+      <g class="cells"></g>
+      <text class="huge" x="22" y="262"><tspan class="count">43</tspan> of 55 fixed</text>
+      <text class="sub" x="22" y="290">The 12 critical findings went first</text>
+    </svg></figure>
+    <figure class="scene" data-scene="omniverse"><svg viewBox="0 0 400 310" role="img" aria-label="Visitors reach the first region through Route 53. The first region goes down, the second region adds servers, and traffic moves there.">
+      <path class="road" d="M200 66L105 170"/><path class="road" d="M200 66L295 170"/>
+      <path class="lane one" pathLength="1" d="M200 66L105 170"/><path class="lane two" pathLength="1" d="M200 66L295 170"/>
+      <g class="dots left"><circle cx="200" cy="66" r="6"/><circle cx="200" cy="66" r="6"/><circle cx="200" cy="66" r="6"/></g>
+      <g class="dots right"><circle cx="200" cy="66" r="6"/><circle cx="200" cy="66" r="6"/><circle cx="200" cy="66" r="6"/></g>
+      <rect class="box" x="120" y="14" width="160" height="52" rx="6"/><text x="200" y="46" text-anchor="middle">Route 53</text>
+      <g class="first"><rect class="box" x="16" y="170" width="176" height="126" rx="6"/><text x="34" y="202">First region</text><text class="sub up" x="34" y="224">Serving</text><text class="sub down" x="34" y="224">Down</text><rect class="server" x="34" y="244" width="34" height="34" rx="4"/><rect class="server" x="78" y="244" width="34" height="34" rx="4"/><rect class="server" x="122" y="244" width="34" height="34" rx="4"/></g>
+      <g class="second"><rect class="box" x="208" y="170" width="176" height="126" rx="6"/><text x="226" y="202">Second region</text><text class="sub idle" x="226" y="224">Standby</text><text class="sub busy" x="226" y="224">Serving</text><rect class="slot" x="270" y="244" width="34" height="34" rx="4"/><rect class="slot" x="314" y="244" width="34" height="34" rx="4"/><rect class="server" x="226" y="244" width="34" height="34" rx="4"/><rect class="server s2" x="270" y="244" width="34" height="34" rx="4"/><rect class="server s3" x="314" y="244" width="34" height="34" rx="4"/></g>
+    </svg></figure>
+    <figure class="scene" data-scene="pantalk"><svg viewBox="0 0 400 310" role="img" aria-label="A short chat under a temporary name. The first two messages disappear and leave empty outlines.">
+      <circle class="face" cx="40" cy="38" r="20"/><text x="74" y="35">Temporary name</text><text class="sub" x="74" y="55">Connected by QR code</text>
+      <rect class="slot" x="190" y="84" width="190" height="46" rx="10"/><rect class="slot" x="20" y="146" width="186" height="46" rx="10"/>
+      <g class="msg mine m1"><rect x="190" y="84" width="190" height="46" rx="10"/><text x="208" y="113">Can I send it here?</text></g>
+      <g class="msg m2"><rect x="20" y="146" width="186" height="46" rx="10"/><text x="38" y="175">Yes. It won’t stay.</text></g>
+      <g class="msg mine m3"><rect x="228" y="208" width="152" height="46" rx="10"/><text x="246" y="237">Got it, thanks</text></g>
+      <text class="sub gone" x="20" y="290">Two messages have disappeared</text>
+    </svg></figure>
+  </template>
+
   <script src="analytics.js?v=portfolio-analytics-5" defer></script>
-  <script src="sky.js?v=2" defer></script>
-  <script src="site.js?v=5" defer></script>
+  <script src="sky.js?v=3" defer></script>
+  <script src="site.js?v=6" defer></script>
 </body>
 </html>

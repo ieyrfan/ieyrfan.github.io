@@ -1,4 +1,4 @@
-/* The home page sky.
+/* The sky: at the top of the home page, and again behind the contact section of every page.
    Takes the cloud photograph, keeps it moving, and relights it for the
    visitor's local time and weather. Without WebGL the plain photo stays. */
 (() => {
@@ -8,6 +8,8 @@
   const root = document.documentElement;
   const dive = $("#dive"), view = $(".dive-view"), photo = $(".dive-photo"), canvas = $("#sky");
   if (!dive || !canvas) return;
+  const ground = $("#contact"), hosts = [view, ground];
+  let host = view; // where the one canvas currently sits
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -90,7 +92,7 @@ varying vec2 p;
 uniform sampler2D img;
 uniform vec2 size,ptr,ptrv;
 uniform vec3 zen,hor,shd,mid,lit;
-uniform float t,photo,night,alt,cover,rain,storm,snow,fog,wind,push,flash,flashx,moon,scrim,drk;
+uniform float under,t,photo,night,alt,cover,rain,storm,snow,fog,wind,push,flash,flashx,moon,scrim,drk;
 const float H=.392;
 float h1(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float ns(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -98,7 +100,8 @@ vec3 tex(vec2 u){return texture2D(img,clamp(u,.002,.998)).rgb;}
 void main(){
   float A=size.x/size.y,I=1672./941.;
   vec2 asp=vec2(A,1.);
-  vec2 q=p;
+  // Under the clouds the picture turns over: cloud ceiling above, horizon and open sky below.
+  vec2 q=vec2(p.x,mix(p.y,1.-p.y,under));
   vec2 sc=A>I?vec2(1.,I/A):vec2(A/I,1.);
   float low=smoothstep(.45,.05,abs(alt))*(1.-cover);
   float px=A<1.?mix(.22,.015,low):.38;
@@ -107,7 +110,7 @@ void main(){
   // Pointer parts the clouds.
   vec2 d=(p-ptr)*asp;
   float f=exp(-dot(d,d)*16.)*push;
-  u-=(d*.16+ptrv*.5)*f/asp*sc;
+  u-=(d*.16+ptrv*.5)*vec2(1.,1.-2.*under)*f/asp*sc;
   // Nearer clouds slide past faster, as if the camera is flying forward.
   float below=smoothstep(H-.03,1.,u.y);
   vec2 vel=(u-vec2(.52,H))*vec2(.2,.27)*(.25+below)*step(H,u.y)+vec2(.035+.07*wind,0.)*(.35+below*.4);
@@ -139,7 +142,7 @@ void main(){
   c+=warm*sun*(exp(-r2*5.5)*.55+exp(-r2*22.)*.7);
   c+=(1.-c)*vec3(1.,.93,.78)*sun*smoothstep(-.05,.06,alt)*smoothstep(.03,.024,r2)*up;
   // Hot, clear middle of the day.
-  c+=vec3(1.,.9,.7)*smoothstep(.75,1.,alt)*(1.-cover)*(1.-night)*exp(-length((p-vec2(.0,-.12))*asp)*2.4)*.3;
+  c+=vec3(1.,.9,.7)*smoothstep(.75,1.,alt)*(1.-cover)*(1.-night)*exp(-length((p-vec2(.0,-.12))*asp)*2.4)*.3*(1.-under);
   // Moon and stars.
   float open_=night*(1.-cover)*(1.-wisp*.75)*up;
   vec2 g=q*asp*size.y/9.,gi=floor(g),gf=fract(g)-.5;
@@ -148,13 +151,14 @@ void main(){
   float tw=.65+.35*sin(t*(.6+hh*2.)+hh*60.);
   c+=vec3(.86,.92,1.)*step(.955,hh)*smoothstep(.16,.0,length(gf-so*.6))*tw*open_*smoothstep(H,.1,u.y)*(.35+fract(hh*91.)*.65);
   vec2 mp=A<1.?vec2(.82,.112):vec2(.8,.24);
+  mp=mix(mp,A<1.?vec2(.87,.09):vec2(.86,.2),under);
   float mr=A<1.?.027:.042;
   vec2 m=(q-mp)*asp/mr;
   float md=length(m),ma=night*(1.-cover);
   if(md<1.){vec3 nn=vec3(m,sqrt(1.-md*md));float an=moon*6.28318;float li=smoothstep(-.12,.1,dot(nn,vec3(sin(an),0.,-cos(an))));
     vec3 mc=vec3(.95,.95,.9)*(.86+.14*ns(m*2.6+5.));c=mix(c,max(c,mc*(li*.96+.04)),ma*ma*smoothstep(1.,.95,md));}
   float full=.5-.5*cos(moon*6.28318);
-  c+=vec3(.55,.66,.9)*ma*full*exp(-max(md-1.,0.)*.42)*.3*smoothstep(.9,1.02,md);
+  c+=vec3(.55,.66,.9)*ma*ma*full*exp(-max(md-1.,0.)*.42)*.3*smoothstep(.9,1.02,md);
   // Lightning lights the clouds from inside.
   c+=vec3(.72,.78,1.)*flash*(exp(-abs(p.x-flashx)*4.)*.6+.12)*(.4+k);
   c=mix(c,mix(hor,mid,.5),fog*.6);
@@ -172,7 +176,8 @@ void main(){
   }
   // Keep the lettering readable.
   float area=(1.-smoothstep(.56,.88,p.y))*(A<1.?1.:1.-smoothstep(.45,.85,p.x)*.75);
-  area=max(area,(1.-smoothstep(.05,.24,p.y))*(1.-drk)*1.2);
+  area=max(area,(1.-smoothstep(.05,.24,p.y))*(1.-drk)*1.2*(1.-under));
+  area=mix(area,A<1.?1.:1.-smoothstep(.5,.95,p.x)*.75,under);
   c=mix(c,mix(vec3(1.),zen*.55,drk),area*scrim);
   c+=(h1(p*size+fract(t))-.5)/170.;
   gl_FragColor=vec4(c,1.);
@@ -209,10 +214,12 @@ void main(){
   }
 
   const pointer = { x: .7, y: .6, tx: .7, ty: .6, vx: 0, vy: 0, push: 0, seen: 0 };
-  view.addEventListener("pointermove", event => {
-    const box = view.getBoundingClientRect();
+  hosts.forEach(box => box.addEventListener("pointermove", event => track(event, box), { passive: true }));
+  function track(event, place) {
+    if (place !== host) return;
+    const box = place.getBoundingClientRect();
     pointer.tx = (event.clientX - box.left) / box.width; pointer.ty = (event.clientY - box.top) / box.height; pointer.seen = performance.now();
-  }, { passive: true });
+  }
 
   // Age of the moon as a share of its cycle: 0 new, .5 full.
   const moonPhase = () => { const days = (Date.now() / 86400000 - 10962.76) / 29.530588; return days - Math.floor(days); };
@@ -240,6 +247,7 @@ void main(){
     ["photo", "night", "alt", "cover", "rain", "storm", "snow", "fog", "wind"].forEach((name, i) => one(name, state[15 + i]));
     gl.uniform2f(place.size, canvas.width, canvas.height);
     gl.uniform2f(place.ptr, pointer.x, pointer.y); gl.uniform2f(place.ptrv, pointer.vx, pointer.vy);
+    one("under", host === ground ? 1 : 0);
     one("t", clock); one("push", pointer.push);
     one("flash", flash); one("flashx", flashX); one("moon", moonPhase());
     drkNow = !drawn ? +dark : mix(drkNow, +dark, pull * 1.4 > 1 ? 1 : pull * 1.4);
@@ -248,7 +256,7 @@ void main(){
 
     // Reading a pixel back stalls the GPU, so never do it during a swipe.
     if (time - edgeAt > (moving ? 900 : 6000) && !scrolling(time)) { edgeAt = time; paintEdges(); }
-    if (!drawn) { drawn = true; view.classList.add("live"); view.classList.remove("wait"); }
+    if (!drawn) { drawn = true; host.classList.add("live"); view.classList.remove("wait"); }
     return moving;
   }
   let drkNow = 0;
@@ -263,7 +271,7 @@ void main(){
   // Its toolbar takes the colour of the box behind it, so that box follows the bottom row.
   const edge = new Uint8Array(4), foot = [0, 0, 0];
   function paintEdges() {
-    if (root.dataset.page !== "landing") return;
+    if (root.dataset.page !== "landing" || host !== view) return;
     gl.readPixels(canvas.width >> 1, canvas.height - 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, edge);
     foot.fill(0);
     const low = Math.round(canvas.height * .06), probe = new Uint8Array(4);
@@ -299,13 +307,28 @@ void main(){
   }
   const wake = () => { if (!frame && ready) { last = performance.now() - 33; frame = requestAnimationFrame(loop); } };
 
-  new IntersectionObserver(entries => { onScreen = entries[0].isIntersecting; onScreen ? wake() : root.dataset.page !== "landing" && setEdge(""); }).observe(view);
+  // One canvas serves both places; it moves while neither is in sight.
+  const seen = new Map(hosts.map(box => [box, false]));
+  const watcher = new IntersectionObserver(entries => {
+    entries.forEach(entry => seen.set(entry.target, entry.isIntersecting));
+    if (!seen.get(view) && root.dataset.page !== "landing") setEdge("");
+    const next = hosts.find(box => seen.get(box));
+    onScreen = Boolean(next);
+    if (next && ready && next !== host) {
+      host.classList.remove("live");
+      if (host === view) view.classList.add("wait");
+      next === view ? photo.after(canvas) : ground.prepend(canvas);
+      host = next; drawn = false; slow = 0;
+    }
+    if (onScreen) wake();
+  }, { rootMargin: "20% 0px" });
+  hosts.forEach(box => watcher.observe(box));
   document.addEventListener("visibilitychange", wake);
   measure();
   addEventListener("resize", () => { measure(); wake(); });
   addEventListener("scroll", () => { if (onScreen) wake(); scrolledAt = performance.now(); view.classList.toggle("away", scrollY > travel * .3); if (ready) { if (scrollY > travel * .62) setEdge(""); } }, { passive: true });
   addEventListener("portfolio:route", () => { measure(); if (root.dataset.page !== "landing") setEdge(""); });
-  canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; drawn = false; view.classList.remove("live"); });
+  canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; drawn = false; host.classList.remove("live"); });
   canvas.addEventListener("webglcontextrestored", () => { lost = false; setup(); wake(); });
 
   /* ---------- Weather ---------- */
@@ -403,7 +426,7 @@ void main(){
     // Hold the daytime photo back so a night visit doesn't open with a flash of noon.
     view.classList.add("wait");
     view.style.backgroundColor = `rgb(${state.slice(3, 6).map(v => Math.round(v * 255))})`;
-    const start = () => { try { setup(); wake(); } catch (error) { console.warn(error); fallback(); } };
+    const start = () => { try { setup(); hosts.forEach(box => { watcher.unobserve(box); watcher.observe(box); }); } catch (error) { console.warn(error); fallback(); } };
     if (photo.complete && photo.naturalWidth) start(); else photo.addEventListener("load", start, { once: true });
   } else fallback();
   // The still photo is always daytime, so the lettering has to match it.

@@ -4,7 +4,9 @@
 
 The hero photograph sets everything: deep sky for text, pale sky for the one tinted band, cloud white for the page. Scrolling on the home page flies the camera down into the cloud, and the page slides up over it. The dive runs on the compositor (`animation-timeline: scroll()`), with `site.js` as the fallback; don't move it back into the shader, it stutters on phones. The home page then introduces Irfan before it shows any project.
 
-The sky is live. `sky.js` draws the photograph through a WebGL shader: the clouds drift, and the light follows the time and weather in the visitor's city. The city comes from the browser's time zone, so nobody is asked for permission; "Use my location" is optional. Weather is from Open-Meteo. Text on the sky switches between navy and white (`data-sky`) and must stay at 4.5:1 or better in every sky. Without WebGL the plain photograph shows; with reduced motion the sky is a still frame.
+Four projects have a drawing that explains them (`#sceneTemplates`, `.scene`). On wide screens one panel stays beside the list and changes with the row in the middle of the window; on phones each drawing sits above its project. The numbers in them match the project pages.
+
+The sky is live. `sky.js` draws the photograph through a WebGL shader: the clouds drift, and the light follows the time and weather in the visitor's city. The city comes from the browser's time zone, so nobody is asked for permission; "Use my location" is optional. Weather is from Open-Meteo. The same canvas moves behind the contact section when that comes into view, turned over so you look up at the clouds. Text on the sky switches between navy and white (`data-sky`) and must stay at 4.5:1 or better in every sky. Without WebGL the plain photograph shows; with reduced motion the sky is a still frame.
 
 ## Rules
 
