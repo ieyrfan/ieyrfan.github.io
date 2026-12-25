@@ -285,7 +285,7 @@ void main(){
     if (colour === edgeNow) return;
     edgeNow = colour;
     document.body.style.backgroundColor = colour;
-    themeMeta?.setAttribute("content", colour || "#ffffff");
+    themeMeta?.setAttribute("content", colour || root.style.getPropertyValue("--bar") || "#ffffff");
   }
 
   // Phones that drop frames during a swipe hold the sky still until the finger rests.
@@ -390,8 +390,17 @@ void main(){
   const clockText = minute => { const h = Math.floor(minute / 60) % 24, m = Math.floor(minute % 60); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
   const partOfDay = minute => minute < live.sunrise - 60 || minute > live.sunset + 60 ? "Night" : minute < live.sunrise + 60 ? "Sunrise" : minute < 720 ? "Morning" : minute < live.sunset - 60 ? "Afternoon" : "Sunset";
 
+  // The rest of the site takes its sea colour from here. Always dark enough for white text.
+  const waters = { day: hex("#0c5b7c"), low: hex("#285476"), grey: hex("#355766"), night: hex("#071d35") };
+  function publish(sky) {
+    const night = sky[16], alt = sky[17], cover = sky[18], low = clamp(1 - Math.abs(alt) * 2.4);
+    const sea = waters.day.map((v, i) => mix(mix(mix(v, waters.low[i], low), waters.grey[i], cover * .8), waters.night[i], night));
+    root.skyLight = { lit: sky.slice(12, 15), night, alt, cover, rain: sky[19], sea };
+    root.style.setProperty("--sea", `#${sea.map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`);
+  }
   function refresh() {
     setLettering();
+    const sky = wanted(); publish(sky); dispatchEvent(new Event("portfolio:sky"));
     const minute = pick.minute ?? placeMinute(), custom = pick.minute !== null || pick.sky !== null;
     if (custom) line.textContent = `${partOfDay(minute)}, ${clockText(minute)} (not live)`;
     else if (live.place) line.textContent = `${live.text}, ${live.temp}°C in ${live.place}`;

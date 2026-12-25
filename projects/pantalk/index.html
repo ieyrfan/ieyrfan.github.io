@@ -22,9 +22,9 @@
   <meta name="twitter:title" content="PanTalk | Muhammad Irfan Bin Rizal">
   <meta name="twitter:description" content="Privacy-first messaging platform engineering project by Muhammad Irfan bin Rizal.">
   <meta name="twitter:image" content="https://irfanrizal.my/asset/cloudspace-social-preview.png">
-  <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggexSg.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts.css?v=1">
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=2">
+  <link rel="stylesheet" href="site.css?v=9">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2540'/%3E%3Cpath d='M18 17h9v30h-9zm14 0h17v8h-8v5h7v8h-7v9h-9z' fill='%23f8fafc'/%3E%3C/svg%3E">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Muhammad Irfan bin Rizal","jobTitle":"Cloud Computing & Application Student","affiliation":{"@type":"CollegeOrUniversity","name":"Universiti Teknikal Malaysia Melaka"},"address":{"@type":"PostalAddress","addressLocality":"Klang","addressRegion":"Selangor","addressCountry":"MY"},"email":"mailto:Irfanizzani46@gmail.com","telephone":"+60103796742","url":"https://irfanrizal.my/","sameAs":["https://github.com/ieyrfan","https://www.linkedin.com/in/irfanrizal2004"],"knowsAbout":["Cloud Computing","AWS","OpenStack","Cloud Security","Infrastructure Automation","DevOps"]}</script>
   <script>document.documentElement.classList.add('js');(()=>{const path=location.pathname.replace(/\/+$/,'')||'/';const pages={'/':'landing','/cloud':'cloud','/about':'about','/experience':'experience','/projects':'projects','/projects/pantalk':'project-pantalk','/projects/threat-nexus':'project-threat-nexus','/projects/omniverse':'project-omniverse','/projects/cspm':'project-cspm','/projects/data-governance':'project-data-governance','/projects/aegis':'project-aegis','/projects/niyyah':'project-niyyah','/projects/smartchef':'project-smartchef','/projects/funtechpay':'project-funtechpay','/stack':'stack','/security':'security','/journey':'journey','/certifications':'certifications','/lab':'lab','/contact':'contact'};document.documentElement.dataset.mode='day';document.documentElement.dataset.theme='day';document.documentElement.dataset.page=pages[path]||'landing'})()</script>
@@ -57,7 +57,7 @@
         <canvas class="dive-sky" id="sky" aria-hidden="true"></canvas>
         <div class="dive-copy wrap">
           <h1><span>Muhammad Irfan</span> <span>bin Rizal</span></h1>
-          <p>I build and secure systems on AWS. I’m studying cloud computing at UTeM in Melaka, and my final year project is a honeypot that spots SSH attackers and blocks them without waiting for a person.</p>
+          <p>I build and secure systems on AWS. I’m studying cloud computing at UTeM in Melaka, and my final year project notices when a website is attacked and puts it back if someone breaks it.</p>
           <div class="actions"><a class="btn" href="/projects/" data-route>See my projects</a><a class="plain" href="asset/Muhammad_Irfan_Resume.pdf?v=resume-20261106" target="_blank" rel="noopener">Résumé (PDF)</a></div>
         </div>
         <div class="sky-bar wrap">
@@ -100,47 +100,70 @@
       </div>
     </section>
 
-    <!-- Projects -->
-    <header class="page-top wrap" data-on="projects">
-      <h1>Projects</h1>
-      <p>Nine things I’ve designed and built. The first five are mostly cloud security and infrastructure. The rest are apps.</p>
+    <!-- Projects: every island from above, then the same nine as a list -->
+    <header class="chart" id="chart" data-on="projects">
+      <div class="wrap"><h1>Projects</h1><p>Nine things I’ve designed and built. The first five are mostly cloud security and infrastructure, the rest are apps.</p><button class="btn" id="flyStart" type="button">Fly the plane</button></div>
+      <div class="cockpit" id="cockpit" hidden>
+        <div><p id="flyCount" role="status">Find all nine islands</p><p id="flyDone" hidden>That’s all nine. <a href="/contact/" data-route>Get in touch</a></p><button id="flyEnd" type="button">Back to the map</button></div>
+        <p class="hint"><span class="by-mouse">The plane goes where you point. Arrow keys work too.</span><span class="by-finger">Drag to steer.</span></p>
+        <a class="btn" id="flyVisit" href="/projects/" data-route hidden>Land here</a>
+      </div>
+      <div class="chart-names" aria-hidden="true"><a href="/projects/threat-nexus/" data-route data-island="threat-nexus" tabindex="-1">FunCloud</a><a href="/projects/data-governance/" data-route data-island="data-governance" tabindex="-1">DataSentinel</a><a href="/projects/cspm/" data-route data-island="cspm" tabindex="-1">Posture audit</a><a href="/projects/omniverse/" data-route data-island="omniverse" tabindex="-1">Omniverse</a><a href="/projects/pantalk/" data-route data-island="pantalk" tabindex="-1">PanTalk</a><a href="/projects/niyyah/" data-route data-island="niyyah" tabindex="-1">Niyyah</a><a href="/projects/smartchef/" data-route data-island="smartchef" tabindex="-1">SmartChef</a><a href="/projects/aegis/" data-route data-island="aegis" tabindex="-1">Aegis</a><a href="/projects/funtechpay/" data-route data-island="funtechpay" tabindex="-1">FunTechPay</a></div>
     </header>
-
-    <section class="feature" data-on="landing cloud projects" data-project="threat-nexus" aria-labelledby="funcloudTitle">
-      <div class="wrap">
-        <div>
-          <h2 id="funcloudTitle">FunCloud</h2>
-          <p class="lede">A fake SSH server that attackers can break into, wired to a detection engine that shuts them out.</p>
-          <p>Cowrie records what the attacker does. A Lambda function checks it against ten attack rules. When one matches, EventBridge starts the response: the IP is blocked and an alert goes to my Telegram.</p>
-          <p>It’s my final year project, and this website is one of the endpoints it monitors.</p>
-          <div class="actions"><a class="btn" href="/projects/threat-nexus/" data-route>Read about FunCloud</a><a class="plain" href="https://funcloudsoc.my" target="_blank" rel="noopener">Live SOC (sign-in only)</a></div>
-        </div>
-        <div data-trace-slot></div>
-      </div>
-    </section>
-
-    <section class="block wrap" data-on="landing cloud projects" aria-labelledby="worksTitle">
-      <h2 class="h-large" id="worksTitle">Other work</h2>
-      <div class="showcase">
-      <ul class="works" id="showcase">
-        <li data-project="data-governance"><a href="/projects/data-governance/" data-route><h3>IFHX DataSentinel</h3><p>Finds and redacts personal data in documents, including Malaysian NRIC numbers. If it can’t confirm the redaction worked, it doesn’t return the file. Selected for a demo booth at AWS Cloud &amp; AI Day Malaysia 2026.</p><span>Lambda, API Gateway, Textract, DynamoDB</span></a></li>
-        <li data-project="cspm"><a href="/projects/cspm/" data-route><h3>Cloud security posture audit</h3><p>Scans an AWS account against the CIS benchmark, then fixes what it finds with Terraform. <span class="score">Compliance went from 42% to 87%.</span></p><span>Prowler, Python, Terraform, GitHub Actions</span></a></li>
-        <li data-project="omniverse"><a href="/projects/omniverse/" data-route><h3>Omniverse</h3><p>Disaster recovery across two AWS regions. A small standby site waits in the second region and takes over when the first one fails.</p><span>Terraform, Route 53, RDS, Boto3</span></a></li>
-        <li data-project="pantalk"><a href="/projects/pantalk/" data-route><h3>PanTalk</h3><p>A messaging app where your identity can be temporary, you connect by QR code, and messages can disappear.</p><span>React, Node.js, Socket.IO, PostgreSQL</span></a></li>
-      </ul>
-      <div class="stage" id="stage"></div>
-      </div>
-      <p class="after" data-on="landing cloud"><a href="/projects/" data-route>All nine projects</a></p>
-    </section>
-
-    <section class="block tight wrap" data-on="projects" aria-labelledby="appsTitle">
-      <h2 class="h-large" id="appsTitle">Apps and dashboards</h2>
+    <section class="block wrap" data-on="projects" aria-label="All projects">
       <ul class="works">
+        <li data-project="threat-nexus"><a href="/projects/threat-nexus/" data-route><h3>FunCloud</h3><p>Watches websites for attacks and repairs them when they break. My final year project.</p><span>EC2, Flask, Docker, Route 53</span></a></li>
+        <li data-project="data-governance"><a href="/projects/data-governance/" data-route><h3>DataSentinel</h3><p>Covers the personal data in a document, then reads it again to be sure.</p><span>Lambda, FastAPI, Python</span></a></li>
+        <li data-project="cspm"><a href="/projects/cspm/" data-route><h3>Posture audit</h3><p>55 findings in one AWS account, 43 of them fixed. Compliance went from 42% to 87%.</p><span>Prowler, Python, Terraform</span></a></li>
+        <li data-project="omniverse"><a href="/projects/omniverse/" data-route><h3>Omniverse</h3><p>When one AWS region goes dark, another one takes over.</p><span>Terraform, Route 53, RDS, Python</span></a></li>
+        <li data-project="pantalk"><a href="/projects/pantalk/" data-route><h3>PanTalk</h3><p>A chat app where your name is temporary and your messages can disappear.</p><span>React, Node.js, Socket.IO</span></a></li>
         <li data-project="niyyah"><a href="/projects/niyyah/" data-route><h3>Niyyah</h3><p>Prayer times, Quran and zakat tools for Malaysian Muslims. I made it with Mama, Aboh and new converts in mind, so text can go large and buttons are big.</p><span>Next.js, Supabase, Tailwind CSS</span></a></li>
         <li data-project="smartchef"><a href="/projects/smartchef/" data-route><h3>SmartChef</h3><p>Suggests recipes and estimates what they’ll cost using market prices from data.gov.my.</p><span>Lambda, API Gateway, DynamoDB, Next.js</span></a></li>
         <li data-project="aegis"><a href="/projects/aegis/" data-route><h3>Aegis</h3><p>A security dashboard that draws AWS infrastructure and attack sources in 3D, with scripts that isolate a compromised server.</p><span>React, Three.js, Amplify, Boto3</span></a></li>
         <li data-project="funtechpay"><a href="/projects/funtechpay/" data-route><h3>FunTechPay</h3><p>A mock digital bank. You can split a bill by QR, and transfers need a six-digit code before they go through.</p><span>React, FastAPI, DynamoDB, Terraform</span></a></li>
       </ul>
+    </section>
+
+    <!-- The flight: scrolling moves the camera from island to island (world.js), the words stay in one place -->
+    <section class="voyage" id="voyage" data-on="landing cloud" aria-label="Main projects">
+      <div class="stage" id="worldStage">
+        <div class="stage-grid wrap">
+          <div class="stage-spot" id="stageSpot"></div>
+          <div class="stops">
+          <article class="stop" data-project="threat-nexus">
+            <h2>FunCloud</h2>
+            <p class="lede">Watches a website for attacks, and puts it back when someone breaks it.</p>
+            <p class="more">It opens a case with the evidence and can block the source. In my drills, a defaced or offline site was back in about 16 seconds. It’s my final year project, and it watches this website.</p>
+            <div class="actions"><a class="btn" href="/projects/threat-nexus/" data-route>See how it works</a><a class="plain" href="https://funcloudsoc.my" target="_blank" rel="noopener">Live SOC (sign-in)</a></div>
+          </article>
+          <article class="stop" data-project="data-governance">
+            <h2>DataSentinel</h2>
+            <p class="lede">Covers the personal data in a document, then reads it again to be sure.</p>
+            <p class="more">It knows 21 kinds of sensitive data, including Malaysian NRIC numbers. If the check fails, you don’t get the file. My team IFHX showed it at AWS Cloud &amp; AI Day Malaysia 2026.</p>
+            <div class="actions"><a class="btn" href="/projects/data-governance/" data-route>See how it works</a><a class="plain" href="https://ifhx.my" target="_blank" rel="noopener">IFHX, the team</a></div>
+          </article>
+          <article class="stop" data-project="cspm">
+            <h2>Posture audit</h2>
+            <p class="lede">55 security findings in one AWS account. 43 fixed, all 12 critical ones included.</p>
+            <p class="more">Prowler and Python scan the account against the CIS benchmark, and Terraform applies the fixes. Compliance went from 42% to 87%.</p>
+            <div class="actions"><a class="btn" href="/projects/cspm/" data-route>See how it works</a></div>
+          </article>
+          <article class="stop" data-project="omniverse">
+            <h2>Omniverse</h2>
+            <p class="lede">When one AWS region goes dark, another one takes over.</p>
+            <p class="more">A small standby site waits in the second region. When the first fails, scripts promote its database, add servers and let Route 53 move the traffic.</p>
+            <div class="actions"><a class="btn" href="/projects/omniverse/" data-route>See how it works</a></div>
+          </article>
+          <article class="stop" data-project="pantalk">
+            <h2>PanTalk</h2>
+            <p class="lede">A chat app where your name is temporary and your messages can disappear.</p>
+            <p class="more">You connect by scanning a QR code. React and Node.js, with Socket.IO carrying the messages.</p>
+            <div class="actions"><a class="btn" href="/projects/pantalk/" data-route>See how it works</a></div>
+          </article>
+          </div>
+          <nav class="stops-nav" aria-label="Main projects"><button type="button">FunCloud</button><button type="button">DataSentinel</button><button type="button">Posture audit</button><button type="button">Omniverse</button><button type="button">PanTalk</button><a href="/projects/" data-route>All nine</a></nav>
+        </div>
+      </div>
     </section>
 
     <section class="block tight wrap" data-on="landing cloud" aria-labelledby="workShort">
@@ -159,23 +182,23 @@
 
     <!-- Case study: filled by site.js -->
     <article class="case" id="caseStudy" data-on="project">
-      <header class="wrap">
+      <header class="case-top"><div class="wrap"><div>
         <a class="back" href="/projects/" data-route>All projects</a>
         <h1 id="caseTitle" tabindex="-1">Project</h1>
         <p class="lede" id="caseLede"></p>
         <p class="made" id="caseMade"></p>
         <div class="actions"><a class="btn" id="caseSource" href="https://github.com/ieyrfan" target="_blank" rel="noopener noreferrer">Code on GitHub</a><a class="plain" id="caseSite" href="/" target="_blank" rel="noopener" hidden>Live site</a></div>
-      </header>
+        </div><div class="case-world" id="caseWorld"></div></div></header>
       <div class="figure"><div class="wrap" id="caseFigure"></div></div>
       <div class="case-body wrap block" id="caseBody"></div>
       <nav class="case-next wrap" aria-label="More projects"><a href="/projects/" data-route>All projects</a><a id="caseNext" href="/projects/" data-route>Next project</a></nav>
     </article>
 
     <!-- Experience -->
-    <header class="page-top wrap" data-on="experience">
+    <header class="page-top" data-on="experience" data-place="work"><div class="wrap"><div>
       <h1>Experience</h1>
       <p>Two current roles and one internship, covering computer labs, networks, CCTV and client websites.</p>
-    </header>
+    </div><div class="top-world"></div></div></header>
     <section class="block wrap" data-on="experience" aria-label="Jobs">
       <ol class="rows">
         <li><time>January 2025 to now</time><div><h3 class="h-mid">Technical Associate (Rakan Teknikal)</h3><p>Faculty of Information and Communication Technology, UTeM, Melaka</p><p>I look after computer labs and teaching spaces, and support more than 200 staff and students. That covers hardware and software faults, network checks, projectors and sound.</p><p>I’ve also supported more than 10 hybrid events, including live streaming, photography and video.</p></div></li>
@@ -209,14 +232,20 @@
     </section>
 
     <!-- Skills -->
-    <header class="page-top wrap" data-on="stack">
-      <h1>Skills</h1>
-      <p>What I’ve used, and where. If a tool only came up in training, it says so.</p>
-    </header>
-    <section class="block wrap" data-on="stack" aria-label="Tools"><div class="tools" id="tools"></div></section>
+    <div class="skills" data-on="stack">
+      <header class="page-top"><div>
+        <h1>Skills</h1>
+        <p>What I’ve used, and where. The islands that come up are the projects I used it in.</p>
+      </div></header>
+      <div class="atlas" id="atlas" aria-hidden="true"><div class="chart-names" id="atlasNames"></div><p id="atlasSay"></p></div>
+      <section class="tools" id="tools" aria-label="Tools"></section>
+    </div>
 
+    <header class="page-top" data-on="security" data-place="aegis"><div class="wrap"><div>
+      <h1>Cloud security</h1>
+      <p>The part of cloud work I want to do full time.</p>
+    </div><div class="top-world"></div></div></header>
     <section class="block tight wrap" data-on="stack security" id="security" aria-labelledby="securityTitle">
-      <div class="page-top" data-on="security"><h1>Cloud security</h1><p>The part of cloud work I want to do full time.</p></div>
       <div class="split">
         <h2 class="h-large" id="securityTitle">How I approach security</h2>
         <ol class="rows short">
@@ -229,17 +258,20 @@
       </div>
     </section>
 
+    <header class="page-top" data-on="lab" data-place="school"><div class="wrap"><div>
+      <h1>Lab notes</h1>
+      <p>Small experiments I ran to understand one thing properly.</p>
+    </div><div class="top-world"></div></div></header>
     <section class="block tight wrap" data-on="stack lab" aria-labelledby="labTitle">
-      <div class="page-top" data-on="lab"><h1>Lab notes</h1><p>Small experiments I ran to understand one thing properly.</p></div>
       <h2 class="h-large" id="labTitle" data-on="stack">Lab notes</h2>
       <div class="notes after" id="labGrid"></div>
     </section>
 
     <!-- Certificates -->
-    <header class="page-top wrap" data-on="certifications">
+    <header class="page-top" data-on="certifications" data-place="flags"><div class="wrap"><div>
       <h1>Certificates</h1>
-      <p>Courses and certifications I’ve completed, newest first within each provider.</p>
-    </header>
+      <p>One flag for each course and certification I’ve completed. They’re listed newest first within each provider.</p>
+    </div><div class="top-world"></div></div></header>
     <section class="block wrap" data-on="certifications" aria-label="Certificates by provider">
       <ul class="rows certs-list">
         <li><h2 class="h-mid">AWS</h2><ul class="certs"><li>AWS Academy Cloud Security Builder <time>2026</time></li><li>AWS Academy Cloud Security Foundations <time>2026</time></li><li>AWS Academy Cloud Foundations <time>2025</time></li></ul></li>
@@ -253,9 +285,10 @@
     </section>
 
     <!-- About -->
-    <header class="page-top wrap" data-on="about">
+    <header class="page-top" data-on="about" data-place="home"><div class="wrap"><div>
       <h1>About me</h1>
-    </header>
+      <p>Cloud computing student at UTeM, from Klang.</p>
+    </div><div class="top-world"></div></div></header>
     <section class="block wrap" data-on="about" aria-label="Introduction">
       <div class="split">
         <p class="when">Bandar Botanic, Klang</p>
@@ -269,7 +302,10 @@
         </div>
       </div>
     </section>
-    <header class="page-top wrap" data-on="journey"><h1>Education</h1></header>
+    <header class="page-top" data-on="journey" data-place="school"><div class="wrap"><div>
+      <h1>Education</h1>
+      <p>Networks first, then IT, then the cloud.</p>
+    </div><div class="top-world"></div></div></header>
     <section class="block tight wrap" data-on="about journey" aria-label="Education">
       <h2 class="h-large" data-on="about">Education</h2>
       <ol class="rows after">
@@ -302,15 +338,15 @@
 
   <template id="traceTemplate">
     <figure class="trace">
-      <svg viewBox="0 0 400 494" role="img" aria-label="FunCloud response path: attacker, Cowrie honeypot, detection engine, EventBridge, then the IP is blocked and an alert is sent.">
-        <g><rect x="70" y="1" width="260" height="62" rx="6"/><text x="90" y="28">Attacker</text><text class="sub" x="90" y="48">SSH login attempt</text></g>
-        <g><path d="M200 63v37"/><path class="tip" d="M195 99h10l-5 9z"/><rect x="70" y="108" width="260" height="62" rx="6"/><text x="90" y="135">Cowrie honeypot</text><text class="sub" x="90" y="155">Records the session</text></g>
-        <g><path d="M200 170v37"/><path class="tip" d="M195 206h10l-5 9z"/><rect x="70" y="215" width="260" height="62" rx="6"/><text x="90" y="242">Detection engine</text><text class="sub" x="90" y="262">Lambda, ten attack rules</text></g>
-        <g><path d="M200 277v37"/><path class="tip" d="M195 313h10l-5 9z"/><rect x="70" y="322" width="260" height="62" rx="6"/><text x="90" y="349">EventBridge</text><text class="sub" x="90" y="369">Starts the response</text></g>
-        <g><path d="M200 384v18H94v19"/><path class="tip" d="M89 420h10l-5 9z"/><rect x="1" y="429" width="186" height="62" rx="6"/><text x="19" y="456">IP blocked</text><text class="sub" x="19" y="476">Automatically</text></g>
-        <g><path d="M200 384v18h106v19"/><path class="tip" d="M301 420h10l-5 9z"/><rect x="213" y="429" width="186" height="62" rx="6"/><text x="231" y="456">Alert sent</text><text class="sub" x="231" y="476">SNS and Telegram</text></g>
+      <svg viewBox="0 0 400 494" role="img" aria-label="What FunCloud does: a bad request reaches the site, the site’s sensor reports it, the SOC opens a case and responds, then the site is restored and an operator is told.">
+        <g><rect x="70" y="1" width="260" height="62" rx="6"/><text x="90" y="28">Attacker</text><text class="sub" x="90" y="48">Sends a bad request</text></g>
+        <g><path d="M200 63v37"/><path class="tip" d="M195 99h10l-5 9z"/><rect x="70" y="108" width="260" height="62" rx="6"/><text x="90" y="135">Site sensor</text><text class="sub" x="90" y="155">Checks every request</text></g>
+        <g><path d="M200 170v37"/><path class="tip" d="M195 206h10l-5 9z"/><rect x="70" y="215" width="260" height="62" rx="6"/><text x="90" y="242">SOC</text><text class="sub" x="90" y="262">Opens a case with evidence</text></g>
+        <g><path d="M200 277v37"/><path class="tip" d="M195 313h10l-5 9z"/><rect x="70" y="322" width="260" height="62" rx="6"/><text x="90" y="349">Response</text><text class="sub" x="90" y="369">Can block the source</text></g>
+        <g><path d="M200 384v18H94v19"/><path class="tip" d="M89 420h10l-5 9z"/><rect x="1" y="429" width="186" height="62" rx="6"/><text x="19" y="456">Site restored</text><text class="sub" x="19" y="476">If it was broken</text></g>
+        <g><path d="M200 384v18h106v19"/><path class="tip" d="M301 420h10l-5 9z"/><rect x="213" y="429" width="186" height="62" rx="6"/><text x="231" y="456">Operator told</text><text class="sub" x="231" y="476">Email or Telegram</text></g>
       </svg>
-      <figcaption><span aria-live="polite">What happens when someone tries to log in.</span><button type="button">Run an attack</button></figcaption>
+      <figcaption><span aria-live="polite">What happens when a website is attacked.</span><button type="button">Run an attack</button></figcaption>
     </figure>
   </template>
 
@@ -352,7 +388,7 @@
   </template>
 
   <script src="analytics.js?v=portfolio-analytics-5" defer></script>
-  <script src="sky.js?v=3" defer></script>
-  <script src="site.js?v=6" defer></script>
+  <script src="sky.js?v=5" defer></script>
+  <script src="site.js?v=10" defer></script>
 </body>
 </html>

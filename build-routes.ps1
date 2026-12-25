@@ -30,7 +30,7 @@ $metadata = @{
   'experience' = @{ Title = 'Experience | Muhammad Irfan Bin Rizal'; Description = 'Freelance IT development, university technical operations and enterprise infrastructure experience by Muhammad Irfan.' }
   'projects' = @{ Title = 'Projects | Muhammad Irfan Bin Rizal'; Description = 'Cloud, security and application projects designed and built by Muhammad Irfan bin Rizal.' }
   'projects/pantalk' = @{ Title = 'PanTalk | Muhammad Irfan Bin Rizal'; Description = 'Privacy-first messaging platform engineering project by Muhammad Irfan bin Rizal.' }
-  'projects/threat-nexus' = @{ Title = 'FunCloud | Muhammad Irfan Bin Rizal'; Description = 'Cloud-native autonomous security response engineering project by Muhammad Irfan bin Rizal.' }
+  'projects/threat-nexus' = @{ Title = 'FunCloud | Muhammad Irfan Bin Rizal'; Description = 'A security centre on AWS that watches websites for attacks and repairs them when they are defaced or knocked offline. Final year project by Muhammad Irfan bin Rizal.' }
   'projects/omniverse' = @{ Title = 'Omniverse | Muhammad Irfan Bin Rizal'; Description = 'Cross-region disaster recovery on AWS with Terraform by Muhammad Irfan bin Rizal.' }
   'projects/cspm' = @{ Title = 'Cloud Security Posture Audit | Muhammad Irfan Bin Rizal'; Description = 'Production-grade CSPM framework engineering project by Muhammad Irfan bin Rizal.' }
   'projects/data-governance' = @{ Title = 'IFHX DataSentinel | Muhammad Irfan Bin Rizal'; Description = 'Serverless AWS document-protection and zero-trust data governance project selected for AWS Cloud & AI Day Malaysia 2026.' }

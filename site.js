@@ -12,15 +12,14 @@
   const projects = {
     "threat-nexus": {
       name: "FunCloud",
-      lede: "A honeypot on AWS that catches SSH attackers, works out what they’re doing and blocks them.",
-      made: "Final year project. EC2, Lambda, DynamoDB, EventBridge, Flask and Chart.js.",
+      lede: "A security centre on AWS that watches websites for attacks, and repairs them when they’re defaced or knocked offline.",
+      made: "Final year project. EC2, Flask, Docker, nginx, Lambda, CloudWatch, S3, SNS and Route 53.",
       site: ["https://funcloudsoc.my", "Live SOC (sign-in only)"],
-      source: "Threat-Nexus-XDR-Enterprise-Cloud-Cybersecurity-Platform",
       body: [
-        ["The problem", "Spotting an attack is only the start. Someone still has to read the log, decide what it means, block the source and tell the team. I wanted to see how much of that could happen without a person."],
-        ["How it works", "I generate attack traffic from Kali Linux. Cowrie, an SSH honeypot, records it. A detection engine checks each event against ten attack rules, and EventBridge starts the response when one matches. The source IP is blocked, and alerts go out through SNS and Telegram.", "A Flask dashboard with Chart.js shows what was seen and what was done about it."],
-        ["The hard part", "Automatic blocking has to be fast, but it also has to be explainable. Detection, response and notification are separate steps, so I can always see why something was blocked."],
-        ["Result", "The whole path runs end to end, from the first login attempt to the Telegram alert. It also monitors this website."],
+        ["The problem", "A small business rarely has someone watching its website at three in the morning. If the page is changed overnight, nobody knows until the next day. I wanted the damage to be noticed and repaired before that."],
+        ["How it works", "Sensors in my demo sites check each request and report anything suspicious. Detection looks at known attack patterns, request rates, signals that belong together and behaviour that’s out of the ordinary. The SOC then opens one case with the evidence, a severity and the matching MITRE ATT&CK technique.", "After a confirmed exploit it can block the source address and that kind of payload at the site. If the site was defaced or taken down, it’s restored automatically, and an operator is told by email or Telegram."],
+        ["The hard part", "Deciding what shouldn’t be automatic. Only damage with a safe way back is repaired, and the SOC waits 15 seconds first so an operator can cancel. SQL injection, XSS and the rest go to an analyst. No recovery is closed until a person has checked it."],
+        ["Result", "I ran 16 drills, eight defacements and eight outages. The site came back every time, in about 16 seconds, and most of that is the deliberate wait. On public attack payloads the rules had never seen, it caught about 71%. It raised no false alarms on 18,000 normal requests from the CSIC 2010 dataset.", "It won’t stop a large DDoS, and blocking a payload doesn’t fix the weak code behind it."],
         ["What I learned", "A detection that doesn’t lead to an action, some evidence and a clear final state isn’t much use to anyone."]
       ]
     },
@@ -133,8 +132,8 @@
   };
 
   const tools = {
-    "Cloud and infrastructure": [["AWS", "FunCloud, SmartChef, DataSentinel, posture audit"], ["Terraform", "Omniverse, posture audit, FunTechPay"], ["AWS Lambda", "FunCloud, SmartChef, DataSentinel"], ["Route 53 and RDS", "Omniverse"], ["Docker", "FunTechPay, lab work"], ["Amazon EKS", "FunTechPay"], ["OpenStack", "Red Hat training, lab work"], ["Google Cloud", "Training"], ["Microsoft Azure", "Training"]],
-    "Security": [["Prowler and CIS Benchmarks", "Posture audit"], ["IAM", "FunCloud, DataSentinel, posture audit"], ["Cowrie honeypot", "FunCloud"], ["Document redaction", "DataSentinel"], ["GuardDuty and Security Hub", "Practice"], ["Network defence", "Cisco training"], ["SIEM and SOAR", "Training, applied in FunCloud"]],
+    "Cloud and infrastructure": [["AWS", "FunCloud, SmartChef, DataSentinel, posture audit"], ["Terraform", "Omniverse, posture audit, FunTechPay"], ["AWS Lambda", "FunCloud, SmartChef, DataSentinel"], ["Route 53 and RDS", "Omniverse, FunCloud"], ["Docker", "FunCloud, FunTechPay, lab work"], ["Amazon EKS", "FunTechPay"], ["OpenStack", "Red Hat training, lab work"], ["Google Cloud", "Training"], ["Microsoft Azure", "Training"]],
+    "Security": [["Prowler and CIS Benchmarks", "Posture audit"], ["IAM", "FunCloud, DataSentinel, posture audit"], ["Attack detection rules", "FunCloud"], ["Document redaction", "DataSentinel"], ["GuardDuty and Security Hub", "Practice"], ["Network defence", "Cisco training"], ["SIEM and SOAR", "Training, applied in FunCloud"]],
     "Programming": [["Python", "FunCloud, Omniverse, posture audit"], ["React", "PanTalk, Aegis, Niyyah, FunTechPay"], ["TypeScript", "PanTalk, Niyyah"], ["Next.js", "Niyyah, SmartChef"], ["FastAPI", "FunTechPay, DataSentinel"], ["Flask", "FunCloud"], ["SQL", "PanTalk"], ["PHP and MySQL", "Freelance work"], ["Supabase", "Niyyah"], ["C++ and Solidity", "Coursework and self-study"]],
     "Networks": [["LAN and WAN", "Port Klang Cruise Terminal"], ["PoE switching", "Port Klang Cruise Terminal"], ["CCTV systems", "Port Klang Cruise Terminal"], ["Firewalls and VPN", "Practice"], ["Routing and switching", "Cisco training"]],
     "Operations": [["Linux", "Project servers, lab work"], ["Windows", "UTeM, Port Klang Cruise Terminal"], ["Git and GitHub Actions", "All projects, posture audit"], ["Hosting and DNS", "Freelance work"], ["Projectors, sound and streaming", "UTeM"], ["IT asset audits", "Port Klang Cruise Terminal"]]
@@ -153,13 +152,49 @@
 
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
 
-  const toolBox = $("#tools");
+  const toolBox = $("#tools"), skills = [], order = Object.keys(projects);
+  let pointed = null;
+  const islandNames = { FunCloud: "threat-nexus", DataSentinel: "data-governance", "posture audit": "cspm", Omniverse: "omniverse", PanTalk: "pantalk", Niyyah: "niyyah", SmartChef: "smartchef", Aegis: "aegis", FunTechPay: "funtechpay" };
+  const usedIn = where => /all projects/i.test(where) ? order : Object.entries(islandNames).filter(([name]) => where.toLowerCase().includes(name.toLowerCase())).map(([, slug]) => slug);
   Object.entries(tools).forEach(([group, items]) => {
     const row = el("div"), list = el("dl");
-    items.forEach(([name, where]) => { const pair = el("div"); pair.append(el("dt", name), el("dd", where)); list.append(pair); });
+    items.forEach(([name, where]) => {
+      const pair = el("div", "", "tool"), skill = { pair, name, slugs: usedIn(where) };
+      pair.append(el("dt", name), el("dd", where));
+      list.append(pair);
+      skills.push(skill);
+      const pick = () => { pointed = skill; showSkill(); };
+      pair.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") pick(); });
+      pair.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") { pointed = null; showSkill(); } });
+      pair.addEventListener("click", pick);
+    });
     row.append(el("h2", group, "h-mid"), list);
     toolBox.append(row);
   });
+
+  // The islands beside the list (world.js) follow one skill: the one pointed at, or the one level with the middle of the page.
+  const atlas = $("#atlas");
+  $("#atlasNames").append(...$$(".chart .chart-names a").map(link => link.cloneNode(true)));
+  let reading = null;
+  root.skillAt = () => (pointed || reading)?.slugs;
+  function showSkill() {
+    const now = pointed || reading, n = now?.slugs.length;
+    skills.forEach(skill => skill.pair.classList.toggle("on", skill === now));
+    $("#atlasSay").textContent = !now ? "" : n === order.length ? `${now.name}: all nine projects` : n ? `${now.name}: ${n} project${n > 1 ? "s" : ""}` : `${now.name}: no project here`;
+  }
+  function readSkill() {
+    if (root.dataset.page !== "stack") return;
+    const box = atlas.getBoundingClientRect(), stacked = box.width > innerWidth * .9, line = stacked ? box.bottom + 62 : innerHeight * .46, list = toolBox.getBoundingClientRect();
+    let next = null, closest = Infinity;
+    if (list.top < line && list.bottom > line - 40) skills.forEach(skill => {
+      const at = skill.pair.getBoundingClientRect(), gap = Math.abs((at.top + at.bottom) / 2 - line);
+      if (gap < closest) { closest = gap; next = skill; }
+    });
+    if (next === reading) return;
+    reading = next;
+    if (stacked) pointed = null;
+    showSkill();
+  }
 
   labs.forEach(([name, summary, did, learned]) => {
     const article = el("article"), details = el("details"), head = el("summary"), body = el("div");
@@ -192,7 +227,7 @@
   }
   function animate(scope) {
     if (!motion) return;
-    $$(".h-large,.feature h2,.contact h2", scope).forEach(heading => { const inner = el("span"); inner.append(...heading.childNodes); heading.append(inner); heading.classList.add("lift"); });
+    $$(".h-large,.contact h2", scope).forEach(heading => { const inner = el("span"); inner.append(...heading.childNodes); heading.append(inner); heading.classList.add("lift"); inner.addEventListener("transitionend", () => heading.classList.add("still"), { once: true }); });
     $$(".path,.flow", scope).forEach(list => Array.from(list.children).forEach((item, index) => item.style.setProperty("--i", index)));
     $$(".say", scope).forEach(paragraph => {
       const words = paragraph.textContent.trim().split(/\s+/);
@@ -203,12 +238,12 @@
         return [span, " "];
       }));
     });
-    $$(".lift,.works li,.rows>li,.tools>div,.notes article,.path,.flow,.bars,.say", scope).forEach(node => arrivals.observe(node));
+    $$(".lift,.works li,.rows>li,.notes article,.path,.flow,.bars,.say", scope).forEach(node => arrivals.observe(node));
   }
 
   /* ---------- FunCloud diagram ---------- */
 
-  const captions = ["Someone tries to log in over SSH.", "The honeypot lets them in and records everything.", "A rule matches what they typed.", "EventBridge starts the response.", "Their IP is blocked.", "I get a message on Telegram."];
+  const captions = ["Someone sends the site a bad request.", "The sensor inside the site spots it.", "The SOC opens a case and keeps the evidence.", "It can block where the attack came from.", "If the site was broken, it’s put back after 15 seconds.", "An operator is told, and checks before the case is closed."];
   function createTrace() {
     const figure = $("#traceTemplate").content.firstElementChild.cloneNode(true);
     const steps = $$("g", figure), caption = $("figcaption span", figure), button = $("button", figure);
@@ -236,7 +271,7 @@
 
   /* ---------- Project drawings ---------- */
 
-  const stage = $("#stage"), sceneRows = $$("#showcase>li"), wide = matchMedia("(min-width: 901px)");
+  // Flat versions, used only where the 3D ones (world.js) can't run.
   const scenes = Object.fromEntries($$(".scene", $("#sceneTemplates").content).map(figure => [figure.dataset.scene, figure.cloneNode(true)]));
 
   // 55 findings: the first 12 are critical, 43 get fixed. Same numbers as the project page.
@@ -257,42 +292,25 @@
     figure.classList.add("play");
     if (figure === scenes.cspm) countUp($(".count", figure), 0, 43, "", 2800);
   }
-  function showScene(row) {
-    if (!wide.matches || row.classList.contains("now")) return;
-    sceneRows.forEach(other => { other.classList.toggle("now", other === row); scenes[other.dataset.project].classList.toggle("now", other === row); });
-    playScene(scenes[row.dataset.project]);
-  }
-  function seatScenes() {
-    sceneRows.forEach(row => { const figure = scenes[row.dataset.project]; row.classList.remove("now"); figure.classList.remove("now", "play"); wide.matches ? stage.append(figure) : row.prepend(figure); });
-    if (wide.matches) { sceneRows[0].classList.add("now"); scenes[sceneRows[0].dataset.project].classList.add("now"); }
-  }
-  seatScenes();
-  wide.addEventListener?.("change", seatScenes);
-  if ("IntersectionObserver" in window) {
-    // Wide screens: the row crossing the middle of the window picks the drawing.
-    const middle = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting && wide.matches) { const figure = scenes[entry.target.dataset.project]; if (entry.target.classList.contains("now")) { if (!figure.classList.contains("play")) playScene(figure); } else showScene(entry.target); } }), { rootMargin: "-50% 0px -49% 0px" });
-    sceneRows.forEach(row => { middle.observe(row); row.addEventListener("focusin", () => showScene(row)); });
-    // Phones: each drawing plays when most of it is visible, and again on a later visit.
-    const near = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
-      if (wide.matches) return;
-      if (!isIntersecting) target.classList.remove("play");
-      else if (intersectionRatio >= .6 && !target.classList.contains("play")) playScene(target);
-    }), { threshold: [0, .6] });
-    Object.values(scenes).forEach(figure => near.observe(figure));
-  }
+  addEventListener("portfolio:flat", () => $$(".stop").forEach(stop => {
+    const figure = scenes[stop.dataset.project] || createTrace();
+    stop.append(figure);
+    if (!scenes[stop.dataset.project] || !motion) return;
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { if (!figure.classList.contains("play")) playScene(figure); } }, { threshold: .6 }).observe(figure);
+  }), { once: true });
 
   /* ---------- Case studies ---------- */
 
-  const order = Object.keys(projects);
   function renderCase(slug) {
     const data = projects[slug];
     if (!data) return;
     $("#caseTitle").textContent = data.name;
     $("#caseLede").textContent = data.lede;
     $("#caseMade").textContent = data.made;
-    $("#caseSource").href = github + data.source;
+    $("#caseSource").hidden = !data.source;
+    if (data.source) $("#caseSource").href = github + data.source;
     const site = $("#caseSite");
-    site.hidden = !data.site;
+    site.hidden = !data.site; site.className = data.source ? "plain" : "btn";
     if (data.site) [site.href, site.textContent] = data.site;
     $("#caseStudy").dataset.project = slug;
 
@@ -319,6 +337,7 @@
     }));
 
     animate(figure);
+    paintBar();
 
     const next = order[(order.indexOf(slug) + 1) % order.length];
     $("#caseNext").href = `/projects/${next}/`;
@@ -366,7 +385,7 @@
     onScroll();
     dispatchEvent(new CustomEvent("portfolio:route", { detail: { path: clean, page, title: route[1] } }));
   }
-  function routeTo(path, title) {
+  function routeTo(path, title, landing) {
     const clean = normalise(path);
     if (!routes[clean]) { location.href = path; return; }
     const change = () => {
@@ -375,7 +394,8 @@
       scrollTo(0, 0);
       $("#main").focus({ preventScroll: true });
     };
-    if (!motion || !document.startViewTransition) { change(); return; }
+    root.classList.toggle("landing", !!landing);
+    if (landing || !motion || !document.startViewTransition) { change(); return; }
     // A project's name travels from the list to the top of its own page.
     const target = title && $("#caseTitle");
     if (title) title.style.viewTransitionName = "project-title";
@@ -392,11 +412,59 @@
     event.preventDefault();
     toggleMenu(false);
     const slug = link.pathname.match(/^\/projects\/([^/]+)/)?.[1], row = link.closest("[data-project]");
-    routeTo(link.pathname, slug && row?.dataset.project === slug && row.id !== "caseStudy" ? $("h2,h3", row) : null);
+    const go = () => routeTo(link.pathname, slug && row?.dataset.project === slug && row.id !== "caseStudy" ? $("h2,h3", row) : null);
+    link.dataset.island && motion && root.flyTo ? root.flyTo(link.dataset.island).then(() => routeTo(link.pathname, null, true)) : go();
   });
   addEventListener("popstate", () => applyRoute(location.pathname));
   // <base href="/"> would send a plain "#main" link to the home page.
   $(".skip-link").addEventListener("click", event => { event.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); });
+
+  /* ---------- The flight past the projects ---------- */
+
+  // Each stop gets the same stretch of scrolling. world.js reads the position too, so words and camera agree.
+  const voyage = $("#voyage"), stage = $("#worldStage"), stops = $$(".stop"), stopLinks = $$(".stops-nav button");
+  const LEAD = .3, LEG = 1.25; // screens of scrolling: first through the cloud, then per project
+  voyage.style.setProperty("--screens", LEAD + LEG * stops.length + 1.12);
+  root.voyageAt = () => {
+    const screen = stage.offsetHeight || 1, y = -voyage.getBoundingClientRect().top / screen, s = (y - LEAD) / LEG;
+    return { s, open: Math.min(1, Math.max(0, (y + .8) / 1.05)) * Math.min(1, .45 + Math.max(0, (stops.length + .35 - s) / .5)) };
+  };
+  const stopTop = index => voyage.getBoundingClientRect().top + scrollY + (LEAD + LEG * (index + .5)) * stage.offsetHeight;
+  let stopNow = -2;
+  function showStop() {
+    if (!voyage.offsetHeight || root.classList.contains("flat")) return;
+    const { s } = root.voyageAt(), index = Math.floor(s), at = s - index, now = index >= 0 && index < stops.length && at > .13 && at < .87 ? index : -1;
+    if (now === stopNow) return;
+    stopNow = now;
+    stops.forEach((stop, i) => { stop.classList.toggle("on", i === now); stop.classList.toggle("gone", i < (now < 0 ? s - .5 : now)); });
+    stopLinks.forEach((link, i) => i === now ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current"));
+    stage.classList.toggle("stopped", now >= 0);
+    stage.classList.toggle("under", s > .1 && s < stops.length - .1);
+  }
+  stopLinks.forEach((link, i) => link.addEventListener("click", () => scrollTo({ top: stopTop(i), behavior: motion ? "smooth" : "auto" })));
+  // Tabbing to a link that belongs to another stop flies there.
+  stops.forEach((stop, i) => stop.addEventListener("focusin", () => { if (!stop.classList.contains("on")) scrollTo({ top: stopTop(i) }); }));
+
+  /* ---------- The bar at the top takes the colour of what is under it ---------- */
+
+  // On iPhone the strip behind the clock uses the page background, so it follows too.
+  const toned = $$(".page-top,.stage,.chart,.case-top"), themeMeta = $('meta[name="theme-color"]'), bar = $(".site-header");
+  let painted = 0;
+  function paintBar() {
+    painted = 0;
+    showStop();
+    readSkill();
+    const line = bar.offsetHeight + 2;
+    const now = toned.find(box => { const at = box.getBoundingClientRect(); return at.height && at.top <= line && at.bottom > line; });
+    const flying = now === stage && !root.classList.contains("flat"), box = flying && voyage.getBoundingClientRect(), cloud = flying && (box.top > stage.offsetHeight * -.2 || box.bottom < stage.offsetHeight * .4);
+    const sea = getComputedStyle(root).getPropertyValue("--sea").trim(), wet = now && !cloud;
+    // At the very top the sea runs on behind the menu.
+    root.style.setProperty("--bar", flying || wet && scrollY < 4 ? "transparent" : wet ? sea : "#ffffff");
+    root.style.setProperty("--bar-ink", wet ? "#ffffff" : "#0b1a2e");
+    if (!document.body.style.backgroundColor) themeMeta.setAttribute("content", wet ? sea : "#ffffff");
+  }
+  const repaint = () => { painted ||= requestAnimationFrame(paintBar); };
+  ["scroll", "resize", "portfolio:route", "portfolio:sky"].forEach(name => addEventListener(name, repaint, { passive: true }));
 
   /* ---------- Hero: scroll down into the cloud ---------- */
 
@@ -454,4 +522,9 @@
   animate(document);
   $("#year").textContent = String(new Date().getFullYear());
   applyRoute(location.pathname);
+  repaint();
+
+  // Text first, 3D after.
+  const world = () => import("/world.js?v=4").catch(() => { root.classList.add("flat"); dispatchEvent(new Event("portfolio:flat")); });
+  document.readyState === "complete" ? world() : addEventListener("load", world, { once: true });
 })();
